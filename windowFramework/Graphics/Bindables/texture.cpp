@@ -154,15 +154,7 @@ void Texture::setSlot(unsigned short slot)
 
 void Texture::bind()
 {
-
-	static Texture* last = nullptr;
-	static unsigned short lastSlot = 0;
-	if (last != this || lastSlot != textureSlot)
-	{
-		last = this;
-		lastSlot = textureSlot;
-		getContext()->PSSetShaderResources(textureSlot, 1u, textureView.GetAddressOf());
-	}
+	getContext()->PSSetShaderResources(textureSlot, 1u, textureView.GetAddressOf());
 }
 
 vec2 Texture::getResolution()

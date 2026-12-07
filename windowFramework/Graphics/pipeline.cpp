@@ -25,7 +25,7 @@ Pipeline::Pipeline(
 	backBuffer(_backBuffer),
 	windowResolution(_windowResolution),
 	renderer(context, vbCache),
-	renderBuckets(sizeof(RenderPassMask)*8u)
+	renderBuckets(sizeof(RenderMask::Layer)*8u)
 {
 	aliasedSampler.create(true, false);
 	sampler.create(false, false);
@@ -63,6 +63,9 @@ void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses)
 	Timer timer;
 	timer.reset();
 
+	// bind sampler
+	sampler.bind();
+
 	// Vertex buffer hash functor
 	VertexBufferCacheHash vbHash;
 
@@ -98,14 +101,6 @@ void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses)
 		
 	}*/
 
-
-	ImGui::TextUnformatted("Objects count:");
-	ImGui::Text("  %d", nObjs);
-
-	ImGui::TextUnformatted("Bucketing (ms):");
-	ImGui::Text("  %.6f", timer.getPassedSeconds() * 1000.0f);
-	timer.reset();
-
 	// Array sorting
 	for(size_t i = 0; i < renderBuckets.size(); i++)
 	{
@@ -118,27 +113,22 @@ void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses)
 		);
 	}
 
-	ImGui::TextUnformatted("Sorting (ms):");
-	ImGui::Text("  %.6f", timer.getPassedSeconds() * 1000.0f);
-	timer.reset();
 
 	// Rendering passes
 	for (auto pass : renderPasses)
 	{
+		// Render pass bind
+		pass->bind(context);
 
+		if (pass->hasGeometry())
+		{
+			uint32_t mask = pass->getRenderMaskFilter();
+			size_t bucketIndex = std::countr_zero(mask);
+			renderer.setObjects(renderBuckets[bucketIndex]);
+			renderer.execute(*pass);
+		}
 
-		uint32_t mask = pass->getRenderMaskFilter();
-		size_t bucketIndex = std::countr_zero(mask);
-		renderer.setObjects(renderBuckets[bucketIndex]);
-		renderer.execute(*pass);
-
-		if (pass->getRenderMaskFilter() == RenderPassMask::ShadowMap)
-			ImGui::TextUnformatted("Shadow pass (ms):");
-		if(pass->getRenderMaskFilter() == RenderPassMask::Opaque)
-			ImGui::TextUnformatted("Render pass (ms):");
-		ImGui::Text("  %.6f", timer.getPassedSeconds() * 1000.0f);
-		timer.reset();
-
+		pass->execute(context);
 	}
 
 }
@@ -181,6 +171,11 @@ void Pipeline::drawToScreen()
 
 	ID3D11RenderTargetView* rtv = backBuffer->getView();
 	context->OMSetRenderTargets(1, &rtv, backDSBuffer->getView());
+}
+
+renderTarget* Pipeline::getBackBuffer()
+{
+	return backBuffer;
 }
 
 void Pipeline::fillScreen(float r, float g, float b)

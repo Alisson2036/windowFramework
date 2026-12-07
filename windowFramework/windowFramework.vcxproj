@@ -152,6 +152,7 @@
     <ClCompile Include="Graphics\Camera.cpp" />
     <ClCompile Include="Graphics\Bindables\depthStencil.cpp" />
     <ClCompile Include="Graphics\Renderer.cpp" />
+    <ClCompile Include="Graphics\RenderPass\BlitPass.cpp" />
     <ClCompile Include="Graphics\RenderPass\ForwardRender.cpp" />
     <ClCompile Include="Graphics\RenderPass\ShadowPass.cpp" />
     <ClCompile Include="Graphics\Shader\ShaderCompiler.cpp" />
@@ -198,6 +199,7 @@
     <ClInclude Include="Assets\MeshAsset.h" />
     <ClInclude Include="Assets\ShaderAsset.h" />
     <ClInclude Include="Assets\TextureAsset.h" />
+    <ClInclude Include="Graphics\RenderPass\BlitPass.h" />
     <ClInclude Include="UI\ImGuiManager.h" />
     <ClInclude Include="ECS\ComponentArray.h" />
     <ClInclude Include="ECS\Components\Object.h" />

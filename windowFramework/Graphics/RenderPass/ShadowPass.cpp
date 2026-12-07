@@ -14,9 +14,9 @@ ShadowMapPass::ShadowMapPass()
 	cameraPositionBuffer.setSlot(1);
 }
 
-RenderPassMask ShadowMapPass::getRenderMaskFilter()
+RenderMask::Layer ShadowMapPass::getRenderMaskFilter()
 {
-	return RenderPassMask::ShadowMap;
+	return RenderMask::Layer::Shadow;
 }
 
 void ShadowMapPass::setTarget(depthStencil* ds)

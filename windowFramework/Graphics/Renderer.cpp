@@ -16,8 +16,6 @@ void Renderer::setObjects(std::span<RenderObject> bufferSpan)
 }
 void Renderer::execute(IRenderPass& pass)
 {
-	// Render pass bind
-	pass.bind(m_context);
 
 	const size_t capacity = m_instancesBuffer[0].getArraySize();
 	if (capacity == 0 || m_objectBuffer.empty()) return; // Early exit

@@ -11,8 +11,8 @@ ShaderAsset::ShaderAsset(const std::filesystem::path& vsShader, const std::files
 void ShaderAsset::Load()
 {
 
-	ShaderCompiler vs(vsShaderFile, ShaderCompiler::ShaderType::VertexShader);
-	ShaderCompiler ps(psShaderFile, ShaderCompiler::ShaderType::PixelShader);
+	ShaderCompiler vs = ShaderCompiler::fromFile(vsShaderFile, ShaderCompiler::ShaderType::VertexShader);
+	ShaderCompiler ps = ShaderCompiler::fromFile(psShaderFile, ShaderCompiler::ShaderType::PixelShader);
 
 	vs.compile();
 	ps.compile();

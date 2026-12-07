@@ -12,11 +12,14 @@ class ShadowMapPass : public IRenderPass
 public:
 	ShadowMapPass();
 
-	RenderPassMask getRenderMaskFilter() override;
+	RenderMask::Layer getRenderMaskFilter() override;
+
+	bool hasGeometry() override { return true; }
 
 	void setTarget(depthStencil* ds);
 	void setLight(Light* light);
 
+	void execute(ID3D11DeviceContext* context) override {};
 	void bind(ID3D11DeviceContext* context) override;
 
 private:

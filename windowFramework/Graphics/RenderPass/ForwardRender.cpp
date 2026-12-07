@@ -19,9 +19,9 @@ ForwardRenderPass::ForwardRenderPass()
 
 }
 
-RenderPassMask ForwardRenderPass::getRenderMaskFilter()
+RenderMask::Layer ForwardRenderPass::getRenderMaskFilter()
 {
-	return RenderPassMask::Opaque;
+	return RenderMask::Layer::Opaque;
 }
 
 void ForwardRenderPass::setTargets(renderTarget* rt, depthStencil* ds)

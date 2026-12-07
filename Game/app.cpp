@@ -189,7 +189,8 @@ App::App()
 			vec3(0.0f, -1.0f, 0.0f),
 			vec3(0.0f, 0.0f, 0.0f),
 			vec3(100, 1, 100)
-		)
+		),
+		RenderMask{RenderMask::Layer::Opaque }
 	);
 
 	{
@@ -235,6 +236,10 @@ App::App()
 		// ShadowPass
 		shadowPass.setLight(&light);
 		shadowPass.setTarget(&shadowMap);
+
+		// Blit pass
+		blitTarget.setTexture(target.getTexture());
+		blitTarget.setTarget(pipeline->getBackBuffer());
 	}
 
 	
@@ -423,7 +428,7 @@ void App::draw()
 	pipeline->setRenderTarget(nullptr, &shadowMap);
 
 	// ECS draw
-	pipeline->drawScene(std::vector<IRenderPass*>{&shadowPass, & forwardPass});
+	pipeline->drawScene(std::vector<IRenderPass*>{&shadowPass, &forwardPass, &blitTarget});
 
 	//forward render pass
 	//win.Gfx().drawToScreen();
