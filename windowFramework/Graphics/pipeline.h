@@ -15,7 +15,6 @@
 #include "..\ECS\Components\Object.h"
 #include "Caching\VertexBufferCache.h"
 #include "Shader\shaderDesc.h"
-#include "object.h"
 #include "Renderer.h"
 #include "Bindables\renderTarget.h"
 #include "Bindables\depthStencil.h"
@@ -47,7 +46,6 @@ public:
 	);
 
 
-	void drawObject(Object& obj);
 	void drawScene(std::vector<IRenderPass*>&& renderPasses);
 
 	// Render passes

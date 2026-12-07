@@ -65,6 +65,8 @@ App::App()
 	auto* ecsMat = assetManager.getAsset<MaterialAsset>("ecsMat");
 	ecsMat->addTexture(shadowMap.getTexture(), 2);
 
+	auto* waterMat = assetManager.getAsset<MaterialAsset>("waterMat");
+
 	auto* brickMat = assetManager.getAsset<MaterialAsset>("brickMat");
 	brickMat->addTexture(shadowMap.getTexture(), 2);
 
@@ -148,12 +150,6 @@ App::App()
 	whiteCube->manualLoadIndices(ind);
 
 
-	//cria o cubo texturizado
-	texturedCube.create(texturedShader->getShader());
-	texturedCube.load(cubeObj);
-	texturedCube.setTexture(shadowMap.getTexture(), 0);
-	texturedCube.lock();
-
 	//cria os cubos ECS
 	for(int i = 0; i < 8; i++)
 	{
@@ -185,13 +181,17 @@ App::App()
 	pipeline->getRegistry()->getComponent<SpatialData>(cubeLight)->setScale(vec3(.2f,.2f,.2f));
 
 
-
 	//cria a water
-	water.create(waterShader->getShader());
-	water.load(waterObj);
-	water.lock();
-	water.set(vec3(0.0f, -1.0f, 0.0f), vec3(0.0f, 0.0f, 0.0f));
-	water.setScale(vec3(100, 1, 100));
+	water = factory->createObject(
+		waterMat,
+		waterObj,
+		SpatialData(
+			vec3(0.0f, -1.0f, 0.0f),
+			vec3(0.0f, 0.0f, 0.0f),
+			vec3(100, 1, 100)
+		)
+	);
+
 	{
 		timerStruct a = {};
 		timerBuffer.create(a);
@@ -218,7 +218,7 @@ App::App()
 
 		const float xFactor = ((eng.getScreenSize().x - 200.0f) / eng.getScreenSize().x);
 		vec2 size(xFactor*2.f, 2.0f);
-		targetSprite.create(target.getTexture(), pos, size);
+		//targetSprite.create(target.getTexture(), pos, size);
 	}
 
 
@@ -352,8 +352,14 @@ void App::logic()
 	//cubeLight.set({ 2.0f + 3,a,0.0f }, {0.f,0.f,0.f});
 	pipeline->getRegistry()->getComponent<SpatialData>(cubeLight)->set(vec3(2.0f + 3, a, 0.0f), vec3());
 
-	//muda posicao do cubo texturizado
-	texturedCube.set(cubePos, cubeRot);
+	//atualiza timer buffers para a agua
+	float time = timeSinceCreation.getPassedSeconds();
+	timerBuffer.update(timerStruct{ time, 0.f });
+	timerBuffer.setSlot(2);
+	timerBuffer.bind();
+	timerVertexBuffer.update(timerStruct{ time, 0.f });
+	timerVertexBuffer.setSlot(3);
+	timerVertexBuffer.bind();
 
 }
 
@@ -400,12 +406,6 @@ void App::draw()
 
 		ImGui::Separator();
 
-		ImGui::TextUnformatted("Posicao cubo");
-		ImGui::DragFloat3("##posCubo", reinterpret_cast<float*>(&cubePos), 0.1f);
-
-		ImGui::TextUnformatted("Rotacao cubo");
-		ImGui::DragFloat3("##rotCubo", reinterpret_cast<float*>(&cubeRot), 0.1f);
-
 		ImGui::TextUnformatted("Altura da luz");
 		ImGui::SliderFloat("##alturaLuz", &a, 0.0f, 20.0f);
 
@@ -421,8 +421,6 @@ void App::draw()
 	//depth render pass
 	shadowMap.clear();
 	pipeline->setRenderTarget(nullptr, &shadowMap);
-	pipeline->setCamera(&lightCam);
-	pipeline->drawObject(texturedCube);
 
 	// ECS draw
 	pipeline->drawScene(std::vector<IRenderPass*>{&shadowPass, & forwardPass});
@@ -431,26 +429,9 @@ void App::draw()
 	//win.Gfx().drawToScreen();
 	pipeline->setRenderTarget(&target, &targetDS);
 	pipeline->setCamera(&cam);
-	pipeline->drawObject(texturedCube);
 
 
-	//posiciona e renderiza segundo cubo texturizado
-	texturedCube.set({ 0.0f,1.0f,0.0f }, { 0.0f,0.0f,0.0f });
-	texturedCube.setScale(vec3(2.f, 1.f, 1.f));
-	pipeline->drawObject(texturedCube);
-	texturedCube.setScale(vec3(1.f, 1.f, 1.f));
 
-
-	//atualiza timer buffers para a agua
-	float time = timeSinceCreation.getPassedSeconds();
-	timerBuffer.update(timerStruct{time, 0.f});
-	timerBuffer.setSlot(2);
-	timerBuffer.bind();
-	timerVertexBuffer.update(timerStruct{ time, 0.f });
-	timerVertexBuffer.setSlot(3);
-	timerVertexBuffer.bind();
-	//desenha agua
-	pipeline->drawObject(water);
 
 	//escreve texto do frametime
 	static float dTime;
@@ -461,7 +442,7 @@ void App::draw()
 	eng.getPipeline()->drawToScreen();
 
 	//desenha e atualiza o hud
-	targetSprite.draw(*pipeline);
+	//targetSprite.draw(*pipeline);
 
 	ImGui::End();
 }

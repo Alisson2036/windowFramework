@@ -17,7 +17,6 @@
 
 #include "Graphics\Bindables\texture.h"
 
-#include "Graphics\sprite.h"
 #include <thirdparty\imgui\imgui.h>
 
 #include "Physics\physicsDomain.h"
@@ -67,9 +66,6 @@ private:
 	Timer timeSinceCreation;
 
 
-	sprite targetSprite;
-
-
 	Shader colorBlendShader;
 	Shader texturedShader;
 	Shader normalShader;
@@ -77,11 +73,11 @@ private:
 	Shader texturedInstancedShader;
 
 	
-	Object texturedCube;
 	Entity cubeLight;
-	Object sphere;
 
-	Object water;
+	//Object water;
+	Entity water;
+
 	ConstantPixelBuffer<timerStruct> timerBuffer;
 	ConstantVertexBuffer<timerStruct> timerVertexBuffer;
 
@@ -109,10 +105,6 @@ private:
 	float cubesColliding = 0;
 
 	AssetManager assetManager;
-
-	//teste fisica
-	vec3 cubePos = { 3.f,2.f,3.f };
-	vec3 cubeRot = { -1.4f,-1.6f,-1.f };
 
 	// ECS stuff
 	std::unique_ptr<ComponentFactory> factory;

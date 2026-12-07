@@ -55,62 +55,6 @@ Pipeline::Pipeline(
 
 
 
-void Pipeline::drawObject(Object& obj)
-{
-	if (camera)
-	{
-		DirectX::XMMATRIX a = camera->getMatrix();
-		cameraConstantBuffer.update({ a });
-		DirectX::XMVECTOR b[] = { camera->getPositionVector() };
-		cameraPositionBuffer.update(b);
-	}
-	else
-		_throwMsg("Camera does not exist in the pipeline.");
-	//bind projection matrix
-	cameraConstantBuffer.bind();
-	//bind camera position
-	cameraPositionBuffer.bind();
-
-	//faz o bind dos shaders
-	obj.pShader->bind();
-
-	//faz o bind do vertex buffer e constant vertex buffer
-	obj.getConstantVertexBuffer()->bind();
-	obj.vb.bind();
-	if (obj.vbInstance.isInitialized())
-		obj.vbInstance.bind();
-	
-
-	//texturas
-	for (auto current : obj.textures)
-	{
-		aliasedSampler.bind();
-		current.second->setSlot(current.first);
-		current.second->bind();
-	}
-
-	//coloca o blendState
-	blendState.bind();
-
-
-	//luzes..caso existirem
-	if (light)
-		light->bind(0, 2);
-	
-	if (obj.ib.isInitialized())
-	{
-		obj.ib.bind();
-		if (obj.instanceCount)
-			context->DrawIndexedInstanced((UINT)obj.indexes.size(), obj.instanceCount, 0u, 0u, 0u);
-		else
-			context->DrawIndexed((UINT)obj.indexes.size(), 0u, 0u);
-	}
-	else
-		if (obj.instanceCount)
-			context->DrawInstanced((UINT)obj.getVertexCount(), obj.instanceCount, 0u, 0u);
-		else
-			context->Draw((UINT)obj.getVertexCount(), 0);
-}
 
 void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses)
 {

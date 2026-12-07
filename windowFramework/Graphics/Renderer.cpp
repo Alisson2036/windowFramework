@@ -30,7 +30,7 @@ void Renderer::execute(IRenderPass& pass)
 
 	for (auto& renderObject : m_objectBuffer)
 	{
-		// Culling: if obj needs to be culled, just continue
+		// Culling: if obj needs to be culled, just continue - not implemented yet.
 
 		// Check if it is the same batch
 		bool isSameBatch = batchRepresentative &&

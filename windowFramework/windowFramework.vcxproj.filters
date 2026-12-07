@@ -102,12 +102,6 @@
     <ClCompile Include="Graphics\Shader\shader.cpp">
       <Filter>Arquivos de Origem</Filter>
     </ClCompile>
-    <ClCompile Include="Graphics\object.cpp">
-      <Filter>Arquivos de Origem</Filter>
-    </ClCompile>
-    <ClCompile Include="Graphics\sprite.cpp">
-      <Filter>Arquivos de Origem</Filter>
-    </ClCompile>
     <ClCompile Include="Graphics\Bindables\blendState.cpp">
       <Filter>Arquivos de Origem</Filter>
     </ClCompile>
@@ -284,9 +278,6 @@
     <ClInclude Include="Graphics\Shader\inputBuffer.h">
       <Filter>Arquivos de Cabeçalho\Object</Filter>
     </ClInclude>
-    <ClInclude Include="Graphics\object.h">
-      <Filter>Arquivos de Cabeçalho\Object</Filter>
-    </ClInclude>
     <ClInclude Include="Graphics\Bindables\blendState.h">
       <Filter>Arquivos de Cabeçalho\Bindable</Filter>
     </ClInclude>
@@ -306,9 +297,6 @@
       <Filter>Arquivos de Cabeçalho\Bindable</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Shader\shader.h">
-      <Filter>Arquivos de Cabeçalho\Object</Filter>
-    </ClInclude>
-    <ClInclude Include="Graphics\sprite.h">
       <Filter>Arquivos de Cabeçalho\Object</Filter>
     </ClInclude>
     <ClInclude Include="Engine.h">

@@ -168,7 +168,6 @@
     <ClCompile Include="Graphics\Bindables\renderTarget.cpp" />
     <ClCompile Include="Core\exception.cpp" />
     <ClCompile Include="Core\graphics.cpp" />
-    <ClCompile Include="Graphics\sprite.cpp" />
     <ClCompile Include="Graphics\Bindables\indexBuffer.cpp" />
     <ClCompile Include="Graphics\Shader\inputBuffer.cpp" />
     <ClCompile Include="Graphics\Bindables\inputLayout.cpp" />
@@ -178,7 +177,6 @@
     <ClCompile Include="Input\keyboard.cpp" />
     <ClCompile Include="Graphics\light.cpp" />
     <ClCompile Include="Input\mouse.cpp" />
-    <ClCompile Include="Graphics\object.cpp" />
     <ClCompile Include="Resources\objLoader.cpp" />
     <ClCompile Include="Graphics\pipeline.cpp" />
     <ClCompile Include="Graphics\Bindables\pixelShader.cpp" />
@@ -238,7 +236,6 @@
     <ClInclude Include="Graphics\Bindables\renderTarget.h" />
     <ClInclude Include="Core\exception.h" />
     <ClInclude Include="Core\graphics.h" />
-    <ClInclude Include="Graphics\sprite.h" />
     <ClInclude Include="Graphics\Bindables\indexBuffer.h" />
     <ClInclude Include="Graphics\Shader\inputBuffer.h" />
     <ClInclude Include="Graphics\Bindables\inputLayout.h" />
@@ -248,7 +245,6 @@
     <ClInclude Include="Input\keyboard.h" />
     <ClInclude Include="Graphics\light.h" />
     <ClInclude Include="Input\mouse.h" />
-    <ClInclude Include="Graphics\object.h" />
     <ClInclude Include="Resources\objLoader.h" />
     <ClInclude Include="Graphics\pipeline.h" />
     <ClInclude Include="Graphics\Bindables\pixelShader.h" />
