@@ -2,9 +2,35 @@
 
 ShadowMapPass::ShadowMapPass(ID3D11Device* device)
 {
+	// Depth-only shadow vertex shader (matches ecsVS.hlsl registers and layout)
+	constexpr std::string_view shadowVS = R"(
+	struct VS_Input
+	{
+		unsigned int instance : SV_InstanceID;
+		float3 pos : Position;
+	};
+
+	cbuffer projectionMatrix : register(b1)
+	{
+		matrix projectionMat;
+	};
+
+	StructuredBuffer<matrix> instanceMat : register(t0);
+
+	float4 main(VS_Input input) : SV_POSITION
+	{
+		matrix tMat = instanceMat[input.instance];
+		matrix a = mul(projectionMat, tMat);
+		return mul(float4(input.pos, 1.0f), transpose(a));
+	}
+	)";
+
+	ShaderCompiler compiler_vs = ShaderCompiler::fromSource(shadowVS, ShaderCompiler::ShaderType::VertexShader);
+	compiler_vs.compile();
+	m_shadowShader.create(device, compiler_vs.getCompiledBlob(), nullptr);
 
 	//cria projection matrix
-	DirectX::XMMATRIX mat[] = { DirectX::XMMatrixIdentity() };//camera->getProjectionMatrix() };
+	DirectX::XMMATRIX mat[] = { DirectX::XMMatrixIdentity() };
 	cameraConstantBuffer.create(device, mat);
 	cameraConstantBuffer.setSlot(1);
 

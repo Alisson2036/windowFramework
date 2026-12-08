@@ -40,6 +40,11 @@ void ForwardRenderPass::setCamera(Camera* camera)
 	m_camera = camera;
 }
 
+Frustum* ForwardRenderPass::getFrustum()
+{
+	return &frustum;
+}
+
 void ForwardRenderPass::bind(ID3D11DeviceContext* context)
 {
 	// Preparacao camera buffers
@@ -47,6 +52,7 @@ void ForwardRenderPass::bind(ID3D11DeviceContext* context)
 	{
 		DirectX::XMMATRIX a = m_camera->getMatrix();
 		cameraConstantBuffer.update(context, a);
+		frustum.update(a);
 		DirectX::XMVECTOR b = m_camera->getPositionVector();
 		cameraPositionBuffer.update(context, b);
 	}

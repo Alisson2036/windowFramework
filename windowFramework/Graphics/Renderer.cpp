@@ -27,9 +27,12 @@ void Renderer::execute(IRenderPass& pass)
 	// Batching
 	const RenderObject* batchRepresentative = nullptr;
 
+	// Frustum
+	Frustum* frustum = pass.getFrustum();
+
 	for (auto& renderObject : m_objectBuffer)
 	{
-		// Culling: if obj needs to be culled, just continue - not implemented yet.
+		
 
 		// Check if it is the same batch
 		bool isSameBatch = batchRepresentative &&
@@ -40,35 +43,66 @@ void Renderer::execute(IRenderPass& pass)
 		{
 			if (!tempInstBuffer.empty())
 			{
-				executeBatch(tempInstBuffer, *batchRepresentative);
+				executeBatch(tempInstBuffer, *batchRepresentative, pass);
 				tempInstBuffer.clear();
 			}
 			batchRepresentative = &renderObject;
 		}
 
 		// Push current object
-		tempInstBuffer.push_back(renderObject.transformation.getMatrix());
+		auto worldMatrix = renderObject.transformation.getMatrix();
+
+		// Culling: if obj needs to be culled, just continue - not implemented yet.
+		if (frustum &&
+			!frustum->isInside(
+				renderObject.mesh->getCenter(),
+				renderObject.mesh->getExtents(),
+				worldMatrix
+			)
+			) continue;
+
+
+		tempInstBuffer.push_back(worldMatrix);
 	}
 
 	// Flush remaining instances
 	if (!tempInstBuffer.empty() && batchRepresentative)
 	{
-		executeBatch(tempInstBuffer, *batchRepresentative);
+		executeBatch(tempInstBuffer, *batchRepresentative, pass);
 	}
 }
 
-void Renderer::executeBatch(std::vector<DirectX::XMMATRIX>& instances, const RenderObject& renderObject)
+void Renderer::executeBatch(std::vector<DirectX::XMMATRIX>& instances, const RenderObject& renderObject, IRenderPass& pass)
 {
 
-	// VertexBuffer from cache
-	auto buffer = m_vbCache->getBuffer(
-		renderObject.mesh,
-		renderObject.material->getShader()
-	);
+	// VertexBuffer from cache and getting shaders
+	VertexBufferCache::Buffer* buffer{};
+	Shader* overrideShader = pass.getOverrideShader();
+
+
+	if (overrideShader && !renderObject.material->isCustomVs())
+	{
+
+		buffer = m_vbCache->getBuffer(
+			renderObject.mesh,
+			overrideShader
+		);
+		overrideShader->bind(m_context);
+	}
+	else
+	{
+		buffer = m_vbCache->getBuffer(
+			renderObject.mesh,
+			renderObject.material->getShader()->getShader()
+		);
+		if (overrideShader && !overrideShader->psInitialized())
+			renderObject.material->bindVS(m_context);
+		else
+			renderObject.material->bindMaterial(m_context);
+	}
 
 	// Binds
 	buffer->vBuffer.bind(m_context);     // VertexBuffer
-	renderObject.material->bindMaterial(m_context); // Shader and textures
 
 
 	// Calcs the amount of instances to draw in this batch

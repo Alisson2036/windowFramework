@@ -70,13 +70,16 @@ bool AssetLoader::loadFromXML(const std::string & filepath)
 
             // Shader with normal map
             pugi::xml_attribute normalAttr = matNode.attribute("normalMap");
+            MaterialAsset* matAsset = nullptr;
             if (normalAttr) {
                 auto* normalTex = m_assetManager->getAsset<TextureAsset>(normalAttr.as_string());
-                m_assetManager->CreateAsset<MaterialAsset>(name, shader, texture, normalTex);
+                matAsset = m_assetManager->CreateAsset<MaterialAsset>(name, shader, texture, normalTex);
             }
             else {
-                m_assetManager->CreateAsset<MaterialAsset>(name, shader, texture);
+                matAsset = m_assetManager->CreateAsset<MaterialAsset>(name, shader, texture);
             }
+            if (matNode.attribute("customVs").as_bool() == true)
+                matAsset->setAsCustomVS();
         }
         else {
             // Shader without texture

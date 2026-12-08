@@ -23,6 +23,8 @@ void objLoader::fromFile(std::string fileName)
 	char currentVertex = 0;
 	objLoader::face tempFace;
 
+	vec3 min{ 0.f,0.f,0.f };
+	vec3 max{ 0.f,0.f,0.f };
 
 	//loop para ler o arquivo
 	while (file.good())
@@ -96,10 +98,20 @@ void objLoader::fromFile(std::string fileName)
 			//
 			if (last == '\n')
 			{
-				vertices.push_back(vec3{ bufNum[0],bufNum[1],bufNum[2] });
+				vec3 pos{ bufNum[0],bufNum[1],bufNum[2] };
+				vertices.push_back(pos);
 				bufNum.clear();
 				buf = "";
 				current = lineStart;
+
+				//min-max calculation
+				if (pos.x < min.x) min.x = pos.x;
+				if (pos.x > max.x) max.x = pos.x;
+				if (pos.y < min.y) min.y = pos.y;
+				if (pos.y > max.y) max.y = pos.y;
+				if (pos.z < min.z) min.z = pos.z;
+				if (pos.z > max.z) max.z = pos.z;
+
 				break;
 			}
 
@@ -188,6 +200,9 @@ void objLoader::fromFile(std::string fileName)
 			break;
 		}
 	}
+
+	center = (max + min)/2;
+	extents = (max - min)/2;
 }
 
 int objLoader::getVertexCount()

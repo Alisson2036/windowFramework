@@ -90,6 +90,15 @@ public:
 	static float dot(const vec3& a, const vec3& b) {
 		return a.x * b.x + a.y * b.y + a.z * b.z;
 	}
+	//abs
+	vec3 abs() const {
+		vec3 novo{
+			std::abs(x),
+			std::abs(y),
+			std::abs(z)
+		};
+		return novo;
+	}
 	//cross product
 	static vec3 cross(const vec3& a, const vec3& b) {
 		return vec3(

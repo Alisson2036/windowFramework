@@ -1,5 +1,15 @@
 #include "MaterialAsset.h"
 
+void MaterialAsset::setAsCustomVS()
+{
+	m_isCustomVS = true;
+}
+
+bool MaterialAsset::isCustomVs()
+{
+	return m_isCustomVS;
+}
+
 void MaterialAsset::Load()
 {
 	for (auto& i : textureAssets)
@@ -100,4 +110,9 @@ void MaterialAsset::bindMaterial(ID3D11DeviceContext* context)
 		i.second->setSlot(i.first);
 		i.second->bind(context);
 	}
+}
+
+void MaterialAsset::bindVS(ID3D11DeviceContext* context)
+{
+	shader->getShader()->bindVSOnly(context);
 }

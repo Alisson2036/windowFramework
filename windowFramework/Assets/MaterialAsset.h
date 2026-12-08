@@ -30,6 +30,10 @@ public:
         ( (textureAssets.emplace_back(slot++, textures)), ... );
     }
 
+
+    void setAsCustomVS();
+    bool isCustomVs();
+
     void Load() override;
     void Unload() override;
     bool IsLoaded() const override;
@@ -43,14 +47,16 @@ public:
     Texture* getTexture(UINT slot);
 
     void bindMaterial(ID3D11DeviceContext* context);
+    void bindVS(ID3D11DeviceContext* context);
     
 
 private:
+    bool loaded = false; // Indica se o asset está carregado
+    bool m_isCustomVS = false;
 
     ShaderAsset* shader = nullptr;
 
     std::vector<std::pair<UINT, TextureAsset*>> textureAssets;
     std::vector<std::pair<UINT, Texture*>> textureOnly;
     
-    bool loaded = false; // Indica se o asset está carregado
 };

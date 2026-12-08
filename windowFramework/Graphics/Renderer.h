@@ -40,7 +40,7 @@ private:
 
 		UINT instanceCount;
 	};
-	void executeBatch(std::vector<DirectX::XMMATRIX>& instances, const RenderObject& renderObject);
+	void executeBatch(std::vector<DirectX::XMMATRIX>& instances, const RenderObject& renderObject, IRenderPass& pass);
 
 	void createNewInstancesBuffer();
 

@@ -22,8 +22,10 @@ public:
 
 	//coloca na pipeline
 	void bind(ID3D11DeviceContext* context);
+	void bindVSOnly(ID3D11DeviceContext* context);
 
 	bool isInitialized();
+	bool psInitialized();
 
 	bool hasPerInstanceData();
 	std::vector<inputBuffer::type> inputParams;

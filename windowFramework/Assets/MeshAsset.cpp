@@ -92,6 +92,9 @@ void MeshAsset::Load()
         }
     }
 
+    m_center = obj.center;
+    m_extents = obj.extents;
+
     loaded = true;
 }
 
@@ -135,6 +138,16 @@ void MeshAsset::getData(inputBuffer* out)
         );
 	}
     
+}
+
+vec3 MeshAsset::getCenter()
+{
+    return m_center;
+}
+
+vec3 MeshAsset::getExtents()
+{
+    return m_extents;
 }
 
 const std::vector<UINT>& MeshAsset::getIndices()

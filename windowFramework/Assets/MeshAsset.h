@@ -25,6 +25,9 @@ public:
      */
     void getData(inputBuffer* out);
 
+    vec3 getCenter();
+    vec3 getExtents();
+
     const std::vector<UINT>& getIndices();
 
     /**
@@ -47,6 +50,27 @@ public:
         // Impede que o arquivo seja recarregado incorretamente.
         fileName.clear();
         filePath.clear();
+
+        // Getting center and extents from manual load
+        if constexpr (std::is_same_v<T, vec3>)
+        {
+            if (semanticName == "Position" && !data.empty())
+            {
+                vec3 minB = data[0];
+                vec3 maxB = data[0];
+                for (const vec3& p : data)
+                {
+                    if (p.x < minB.x) minB.x = p.x;
+                    if (p.y < minB.y) minB.y = p.y;
+                    if (p.z < minB.z) minB.z = p.z;
+                    if (p.x > maxB.x) maxB.x = p.x;
+                    if (p.y > maxB.y) maxB.y = p.y;
+                    if (p.z > maxB.z) maxB.z = p.z;
+                }
+                m_center = (maxB + minB) / 2.0f;
+                m_extents = (maxB - minB) / 2.0f;
+            }
+        }
     }
     
     void manualLoadIndices(const std::vector<UINT>& indexArray);
@@ -62,6 +86,9 @@ private:
     std::filesystem::path filePath; // Caminho do arquivo
     std::string fileName;           // Nome do arquivo
     bool loaded = false;            // Indica se o asset está carregado
+
+    vec3 m_center{0.f, 0.f, 0.f};
+    vec3 m_extents{ 0.f, 0.f, 0.f };
 
     std::unordered_map<std::string, data> meshData; // Dados do mesh
     size_t vCount = 0u;                             // Quantidade total de vertices

@@ -4,7 +4,7 @@ VertexBufferCache::VertexBufferCache(ID3D11Device* device)
     : m_device(device)
 {}
 
-VertexBufferCache::Buffer* VertexBufferCache::addBuffer(MeshAsset* mesh, ShaderAsset* shader)
+VertexBufferCache::Buffer* VertexBufferCache::addBuffer(MeshAsset* mesh, Shader* shader)
 {
     std::pair pair(mesh, shader);
 
@@ -14,7 +14,7 @@ VertexBufferCache::Buffer* VertexBufferCache::addBuffer(MeshAsset* mesh, ShaderA
 
     // Creates vertex Buffer
     inputBuffer db;
-    db.create(shader->getShader()->inputParams);
+    db.create(shader->inputParams);
     mesh->getData(&db);
     db.createVertexBuffer(m_device, cacheMap[pair].vBuffer);
     cacheMap[pair].vCount = db.getElementCount();
@@ -30,7 +30,7 @@ VertexBufferCache::Buffer* VertexBufferCache::addBuffer(MeshAsset* mesh, ShaderA
     return &cacheMap[pair];
 }
 
-VertexBufferCache::Buffer* VertexBufferCache::getBuffer(MeshAsset* mesh, ShaderAsset* shader)
+VertexBufferCache::Buffer* VertexBufferCache::getBuffer(MeshAsset* mesh, Shader* shader)
 {
     auto iter = cacheMap.find(std::pair(mesh, shader));
     if (iter == cacheMap.end()) return addBuffer(mesh, shader);

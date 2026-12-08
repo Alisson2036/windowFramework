@@ -16,6 +16,11 @@ public:
         const std::filesystem::path& psShader,
         const std::filesystem::path& psCompiled
     );
+    ShaderAsset(
+        ID3D11Device* device,
+        const std::filesystem::path& vsShader,
+        const std::filesystem::path& vsCompiled
+    );
 
     void Load() override;
     void Unload() override;

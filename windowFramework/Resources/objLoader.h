@@ -39,7 +39,8 @@ public:
 		int normalIndex[3];
 	};
 
-
+	vec3 center;
+	vec3 extents;
 
 	std::vector<vec3> vertices;
 	std::vector<vec3> normals;

@@ -5,6 +5,7 @@
 #include "..\light.h"
 #include "..\Bindables\renderTarget.h"
 #include "..\Bindables\depthStencil.h"
+#include "..\Shader\ShaderCompiler.h"
 
 
 class ShadowMapPass : public IRenderPass
@@ -15,6 +16,7 @@ public:
 	RenderMask::Layer getRenderMaskFilter() override;
 
 	bool hasGeometry() override { return true; }
+	Shader* getOverrideShader() override { return &m_shadowShader; }
 
 	void setTarget(depthStencil* ds);
 	void setLight(Light* light);
@@ -31,5 +33,8 @@ private:
 
 	// Targets
 	depthStencil* targetDS;
+
+	// Depth-only shadow shader
+	Shader m_shadowShader;
 
 };

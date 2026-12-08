@@ -18,7 +18,8 @@ void Shader::create(ID3D11Device* device, Microsoft::WRL::ComPtr<ID3DBlob> verte
 {
 	vs.create(device, vertexShader);
 
-	ps.create(device, pixelShader);
+	if(pixelShader)
+		ps.create(device, pixelShader);
 
 	initializeInputInfo(device);
 }
@@ -26,12 +27,27 @@ void Shader::bind(ID3D11DeviceContext* context)
 {
 
 	if (vs.isInitialized()) vs.bind(context);
+
 	if (ps.isInitialized()) ps.bind(context);
+	else context->PSSetShader(nullptr, nullptr, 0);
+
+	if (il.isInitialized()) il.bind(context);
+
+}
+void Shader::bindVSOnly(ID3D11DeviceContext* context)
+{
+	if (vs.isInitialized()) vs.bind(context);
+	context->PSSetShader(nullptr, nullptr, 0);
 	if (il.isInitialized()) il.bind(context);
 }
 bool Shader::isInitialized()
 {
 	return initialized;
+}
+
+bool Shader::psInitialized()
+{
+	return ps.isInitialized();
 }
 
 bool Shader::hasPerInstanceData()

@@ -5,6 +5,7 @@
 #include "..\light.h"
 #include "..\Bindables\renderTarget.h"
 #include "..\Bindables\depthStencil.h"
+#include "..\Frustum.h"
 
 
 class ForwardRenderPass : public IRenderPass
@@ -20,6 +21,8 @@ public:
 	void setLight(Light* light);
 	void setCamera(Camera* camera);
 
+	Frustum* getFrustum() override;
+
 	void execute(ID3D11DeviceContext* context) override {};
 	void bind(ID3D11DeviceContext* context) override;
 
@@ -34,5 +37,8 @@ private:
 	// Targets
 	renderTarget* target;
 	depthStencil* targetDS;
+
+	//Frustum
+	Frustum frustum;
 
 };
