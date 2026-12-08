@@ -7,7 +7,7 @@ void PixelShader::create(ID3D11Device* device, const wchar_t* _shaderFile)
 	shaderFile = _shaderFile;
 
 	//criando o pixel shader
-	_throwHr(D3DReadFileToBlob(shaderFile, pixelShaderBlob.GetAddressOf()));
+	_throwHr(D3DReadFileToBlob(shaderFile, pixelShaderBlob.ReleaseAndGetAddressOf()));
 
 	createShader(device);
 

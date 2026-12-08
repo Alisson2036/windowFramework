@@ -6,7 +6,7 @@ void VertexShader::create(ID3D11Device* device, const wchar_t* _shaderFile)
 {
 	shaderFile = _shaderFile;
 
-	_throwHr(D3DReadFileToBlob(shaderFile, vertexShaderBlob.GetAddressOf()));
+	_throwHr(D3DReadFileToBlob(shaderFile, vertexShaderBlob.ReleaseAndGetAddressOf()));
 
 
 	createShader(device);

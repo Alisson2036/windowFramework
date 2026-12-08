@@ -16,7 +16,7 @@ void BlendState::create(ID3D11Device* device)
 	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
 
 
-	_throwHr(device->CreateBlendState(&blendDesc, blendState.GetAddressOf()));
+	_throwHr(device->CreateBlendState(&blendDesc, blendState.ReleaseAndGetAddressOf()));
 	initialized = true;
 }
 

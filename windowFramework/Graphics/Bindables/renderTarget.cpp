@@ -22,7 +22,7 @@ void renderTarget::create(ID3D11Device* device, vec2 targetSize)
 	//criando a textura vazia
 	_throwHr
 	(
-		device->CreateTexture2D(&texDesc, nullptr, pTexture.GetAddressOf())
+		device->CreateTexture2D(&texDesc, nullptr, pTexture.ReleaseAndGetAddressOf())
 	);
 
 	create_internal(device, texDesc, pTexture);
@@ -76,7 +76,7 @@ void renderTarget::create_internal(ID3D11Device* device, D3D11_TEXTURE2D_DESC te
 		device->CreateRenderTargetView(
 			pTexture.Get(),
 			nullptr,
-			renderTargetView.GetAddressOf()
+			renderTargetView.ReleaseAndGetAddressOf()
 		)
 	);
 
@@ -91,7 +91,7 @@ void renderTarget::create_internal(ID3D11Device* device, D3D11_TEXTURE2D_DESC te
 
 		_throwHr
 		(
-			device->CreateShaderResourceView(pTexture.Get(), &viewDesc, textureView.GetAddressOf())
+			device->CreateShaderResourceView(pTexture.Get(), &viewDesc, textureView.ReleaseAndGetAddressOf())
 		);
 
 		// Creates texture

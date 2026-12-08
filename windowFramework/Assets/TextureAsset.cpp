@@ -21,6 +21,7 @@ TextureAsset::TextureAsset(ID3D11Device* device, ID3D11DeviceContext* context, c
 
 void TextureAsset::Load()
 {
+	if (loaded) return;
 	if (filePath.empty() && !m_img.isLoaded()) return;
 	if (!m_img.isLoaded())
 	{

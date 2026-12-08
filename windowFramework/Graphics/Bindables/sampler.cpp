@@ -31,7 +31,7 @@ void Sampler::create(ID3D11Device* device, bool isAntialiased, bool wrap)
 
 
 	_throwHr(
-		device->CreateSamplerState(&sampDesc, samplerState.GetAddressOf())
+		device->CreateSamplerState(&sampDesc, samplerState.ReleaseAndGetAddressOf())
 	);
 	initialized = true;
 }

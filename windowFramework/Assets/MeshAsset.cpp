@@ -14,6 +14,7 @@ MeshAsset::MeshAsset(const std::filesystem::path& path)
 
 void MeshAsset::Load()
 {
+    if (loaded) return;
     if (filePath.empty()) return;
 
     objLoader obj;

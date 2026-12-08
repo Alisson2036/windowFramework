@@ -29,6 +29,20 @@ void ShadowMapPass::setLight(Light* light)
 	m_light = light;
 }
 
+void ShadowMapPass::execute(ID3D11DeviceContext* context)
+{
+	// Unbind render target
+
+	ID3D11DepthStencilView* nullDsv = nullptr;
+	context->OMSetRenderTargets(
+		0,
+		nullptr,
+		nullptr
+	);
+
+
+}
+
 void ShadowMapPass::bind(ID3D11DeviceContext* context)
 {
 

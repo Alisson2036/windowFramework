@@ -27,7 +27,7 @@ void Texture::create(ID3D11Device* device, Image& img, bool hasAntiAliasing)
 	//criando a texture
 	_throwHr
 	(
-		device->CreateTexture2D(&texDesc, &sd, texture.GetAddressOf())
+		device->CreateTexture2D(&texDesc, &sd, texture.ReleaseAndGetAddressOf())
 	);
 
 
@@ -41,7 +41,7 @@ void Texture::create(ID3D11Device* device, Image& img, bool hasAntiAliasing)
 
 	_throwHr
 	(
-		device->CreateShaderResourceView(texture.Get(), &viewDesc, textureView.GetAddressOf())
+		device->CreateShaderResourceView(texture.Get(), &viewDesc, textureView.ReleaseAndGetAddressOf())
 	);
 
 	resolution = vec2(d.width, d.height);
@@ -93,7 +93,7 @@ void Texture::createWithMipMap(ID3D11Device* device, ID3D11DeviceContext* contex
 	//criando a textura, sem a imagem
 	_throwHr
 	(
-		device->CreateTexture2D(&texDesc, nullptr, texture.GetAddressOf())
+		device->CreateTexture2D(&texDesc, nullptr, texture.ReleaseAndGetAddressOf())
 	);
 
 	//coloca a imagem no primeiro nivel mip
@@ -116,7 +116,7 @@ void Texture::createWithMipMap(ID3D11Device* device, ID3D11DeviceContext* contex
 
 	_throwHr
 	(
-		device->CreateShaderResourceView(texture.Get(), &viewDesc, textureView.GetAddressOf())
+		device->CreateShaderResourceView(texture.Get(), &viewDesc, textureView.ReleaseAndGetAddressOf())
 	);
 
 	//cria o MipMap

@@ -12,7 +12,7 @@ void depthStencil::create(ID3D11Device* device, vec2 bufferResolution)
 	depthStencilDesc.DepthEnable = TRUE;
 	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
 	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
-	_throwHr(device->CreateDepthStencilState(&depthStencilDesc, depthStencilState.GetAddressOf()));
+	_throwHr(device->CreateDepthStencilState(&depthStencilDesc, depthStencilState.ReleaseAndGetAddressOf()));
 
 
 	//criando a textura do depth buffer
@@ -26,7 +26,7 @@ void depthStencil::create(ID3D11Device* device, vec2 bufferResolution)
 	depthTextureDesc.SampleDesc.Count = 1u;
 	depthTextureDesc.SampleDesc.Quality = 0u;
 	depthTextureDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE;
-	_throwHr(device->CreateTexture2D(&depthTextureDesc, nullptr, pTexture.GetAddressOf()));
+	_throwHr(device->CreateTexture2D(&depthTextureDesc, nullptr, pTexture.ReleaseAndGetAddressOf()));
 
 	//criando a view da textura
 	D3D11_SHADER_RESOURCE_VIEW_DESC viewDesc = {};
@@ -36,7 +36,7 @@ void depthStencil::create(ID3D11Device* device, vec2 bufferResolution)
 	viewDesc.Texture2D.MostDetailedMip = 0;
 	_throwHr
 	(
-		device->CreateShaderResourceView(pTexture.Get(), &viewDesc, textureView.GetAddressOf())
+		device->CreateShaderResourceView(pTexture.Get(), &viewDesc, textureView.ReleaseAndGetAddressOf())
 	);
 
 	//criando DepthStencilView
@@ -44,7 +44,7 @@ void depthStencil::create(ID3D11Device* device, vec2 bufferResolution)
 	depthStencilViewDesc.Format = DXGI_FORMAT_D32_FLOAT;
 	depthStencilViewDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
 	depthStencilViewDesc.Texture2D.MipSlice = 0u;
-	_throwHr(device->CreateDepthStencilView(pTexture.Get(), &depthStencilViewDesc, depthStencilView.GetAddressOf()));
+	_throwHr(device->CreateDepthStencilView(pTexture.Get(), &depthStencilViewDesc, depthStencilView.ReleaseAndGetAddressOf()));
 
 	//criando a textura
 	texInterface.create(pTexture.Get(), textureView.Get());

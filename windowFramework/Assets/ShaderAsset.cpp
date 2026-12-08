@@ -11,6 +11,7 @@ ShaderAsset::ShaderAsset(ID3D11Device* device, const std::filesystem::path& vsSh
 
 void ShaderAsset::Load()
 {
+	if (loaded) return;
 
 	ShaderCompiler vs = ShaderCompiler::fromFile(vsShaderFile, ShaderCompiler::ShaderType::VertexShader);
 	ShaderCompiler ps = ShaderCompiler::fromFile(psShaderFile, ShaderCompiler::ShaderType::PixelShader);

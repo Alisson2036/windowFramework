@@ -19,7 +19,7 @@ public:
 	void setTarget(depthStencil* ds);
 	void setLight(Light* light);
 
-	void execute(ID3D11DeviceContext* context) override {};
+	void execute(ID3D11DeviceContext* context) override;
 	void bind(ID3D11DeviceContext* context) override;
 
 private:

@@ -56,7 +56,7 @@ Graphics::Graphics(HWND hWnd, int _windowSizeX, int _windowSizeY)
 	_throwHr(hr);
 	if (pBackBuffer != nullptr) 
 	{
-		//d3dDevice->CreateRenderTargetView(pBackBuffer.Get(), nullptr, renderTargetView.GetAddressOf());
+		//d3dDevice->CreateRenderTargetView(pBackBuffer.Get(), nullptr, renderTargetView.ReleaseAndGetAddressOf());
 		backBuffer.create(d3dDevice.Get(), pBackBuffer);
 		renderTargetView = backBuffer.getView();
 	}

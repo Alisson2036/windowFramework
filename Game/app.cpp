@@ -426,7 +426,6 @@ void App::draw()
 
 	//depth render pass
 	shadowMap.clear(eng.getDeviceContext());
-	pipeline->setRenderTarget(nullptr, &shadowMap);
 
 	// ECS draw
 	eng.getRenderSystem()->fetchRenderables();
@@ -454,9 +453,6 @@ void App::draw()
 	dTime = timeSinceCreation.getPassedSeconds();
 
 	eng.getPipeline()->drawToScreen();
-
-	//desenha e atualiza o hud
-	//targetSprite.draw(*pipeline);
 
 	ImGui::End();
 }

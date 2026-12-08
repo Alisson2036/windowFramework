@@ -10,7 +10,7 @@ ShaderDesc::ShaderDesc(Microsoft::WRL::ComPtr<ID3DBlob> blob)
 		D3DReflect(blob->GetBufferPointer(),
 			blob->GetBufferSize(),
 			__uuidof(ID3D11ShaderReflection),
-			(void**)reflect.GetAddressOf()
+			(void**)reflect.ReleaseAndGetAddressOf()
 		)
 	);
 

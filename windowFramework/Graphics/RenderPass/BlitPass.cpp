@@ -109,7 +109,9 @@ void BlitPass::execute(ID3D11DeviceContext* context)
     else m_defaultPS.bind(context);
 
 
-    
-
     context->Draw(3u, 0u);
+
+    // Unbind SRV
+    ID3D11ShaderResourceView* nullSRV = nullptr;
+    context->PSSetShaderResources(0, 1, &nullSRV);
 }
