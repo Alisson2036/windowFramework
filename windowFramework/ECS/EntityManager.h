@@ -15,7 +15,7 @@ public:
 private:
 	std::queue<Entity> freeEntities;
 	
-	Entity biggestEntity; //biggest ID number
+	Entity biggestEntity = 0; //biggest ID number
 
 
 };
