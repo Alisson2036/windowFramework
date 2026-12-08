@@ -31,12 +31,12 @@ bool ShaderAsset::IsLoaded() const
 	return loaded;
 }
 
-const std::filesystem::path& ShaderAsset::GetFilePath() const
+const std::filesystem::path ShaderAsset::GetFilePath() const
 {
 	return "";
 }
 
-const std::string& ShaderAsset::GetFileName() const
+const std::string ShaderAsset::GetFileName() const
 {
 	return "";
 }

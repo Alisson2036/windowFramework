@@ -25,11 +25,7 @@ void VertexShader::create(const Microsoft::WRL::ComPtr<ID3DBlob>& blob)
 
 void VertexShader::bind()
 {
-	static VertexShader* last = nullptr;
-	if (last != this)
-	{
-		getContext()->VSSetShader(vertexShader.Get(), nullptr, 0);
-	}
+	getContext()->VSSetShader(vertexShader.Get(), nullptr, 0);
 }
 
 ID3DBlob* VertexShader::getBlob()

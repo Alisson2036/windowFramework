@@ -37,7 +37,7 @@ ShaderDesc::ShaderDesc(Microsoft::WRL::ComPtr<ID3DBlob> blob)
 		D3D11_SIGNATURE_PARAMETER_DESC parDesc;
 		reflect->GetInputParameterDesc(i, &parDesc);
 		std::string str = (std::string)parDesc.SemanticName;
-		if(str[0] != 'S' && str[1] != 'V')
+		if(!str.starts_with("SV_"))
 			inputParams.push_back(str);
 
 	}

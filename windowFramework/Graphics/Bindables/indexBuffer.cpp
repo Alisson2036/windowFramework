@@ -22,10 +22,5 @@ void IndexBuffer::create(const UINT data[], int arraySize)
 
 void IndexBuffer::bind()
 {
-	static IndexBuffer* last = nullptr;
-	if (last != this)
-	{
-		last = this;
-		getContext()->IASetIndexBuffer(indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
-	}
+	getContext()->IASetIndexBuffer(indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
 }

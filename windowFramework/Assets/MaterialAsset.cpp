@@ -64,7 +64,7 @@ TextureAsset* MaterialAsset::getTextureAsset(UINT slot)
 		}
 	);
 	
-	return i == textureAssets.end() ? nullptr : i._Ptr->second;
+	return i == textureAssets.end() ? nullptr : i->second;
 }
 
 ShaderAsset* MaterialAsset::getShader()

@@ -26,12 +26,8 @@ void PixelShader::create(const Microsoft::WRL::ComPtr<ID3DBlob>& blob)
 
 void PixelShader::bind()
 {
-	static PixelShader* last = nullptr;
-	if (last != this)
-	{
-		last = this;
-		getContext()->PSSetShader(pixelShader.Get(), nullptr, 0);
-	}
+
+	getContext()->PSSetShader(pixelShader.Get(), nullptr, 0);
 }
 
 ID3DBlob* PixelShader::getBlob()

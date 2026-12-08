@@ -37,9 +37,9 @@ bool AssetLoader::loadFromXML(const std::string & filepath)
     for (pugi::xml_node texNode : assetRoot.child("Textures").children("Texture")) {
         std::string name = texNode.attribute("name").as_string();
         std::string path = texNode.attribute("path").as_string();
-        bool srgb = texNode.attribute("mipmap").as_bool(true);
+        bool hasMipMap = texNode.attribute("mipmap").as_bool(true);
 
-        m_assetManager->CreateAsset<TextureAsset>(name, path, srgb);
+        m_assetManager->CreateAsset<TextureAsset>(name, path, hasMipMap);
     }
 
     // LOAD SHADERS
@@ -153,9 +153,9 @@ SpatialData AssetLoader::toSpatialData(pugi::xml_node& node)
     
     // Position
     pugi::xml_node posNode = node.child("Position");
-    float px = posNode.attribute("x").as_float(5.0f);
-    float py = posNode.attribute("y").as_float(5.0f);
-    float pz = posNode.attribute("z").as_float(5.0f);
+    float px = posNode.attribute("x").as_float(0.0f);
+    float py = posNode.attribute("y").as_float(0.0f);
+    float pz = posNode.attribute("z").as_float(0.0f);
 
     // Rotation
     pugi::xml_node rotNode = node.child("Rotation");

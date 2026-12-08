@@ -47,7 +47,7 @@ private:
 		bool perVertex;
 	};
 
-	const std::unordered_map<std::string, format> layouts =
+	static inline const std::map<std::string, format> layouts =
 	{
 		{ "Position",  {DXGI_FORMAT_R32G32B32_FLOAT, 12, true  }},
 		{ "TexCoord",  {DXGI_FORMAT_R32G32_FLOAT   ,  8, true  }},
