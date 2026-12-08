@@ -12,11 +12,11 @@ Engine::Engine(UINT screenSizeX, UINT screenSizeY)
 	pipeline(gfx.getDevice(), 
 		gfx.getDeviceContext(), 
 		gfx.getBackBuffer(),
-		&registry,
 		&vbCache,
 		gfx.getBackDSBuffer(),		
 		vec2((float)screenSizeX, (float)screenSizeY)
 	),
+	renderSystem(&registry),
 	inputProxy(&mouse, &keyboard),
 	mouseControl(win.getWindowHandle(), &win.currentCursor)
 {
@@ -73,6 +73,11 @@ Pipeline* Engine::getPipeline()
 Registry* Engine::getRegistry()
 {
 	return &registry;
+}
+
+RenderSystem* Engine::getRenderSystem()
+{
+	return &renderSystem;
 }
 
 VertexBufferCache* Engine::getVBCache()

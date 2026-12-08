@@ -8,7 +8,6 @@ Pipeline::Pipeline(
 	ID3D11Device* _device,
 	ID3D11DeviceContext* _context,
 	renderTarget* _backBuffer,
-	Registry* _registry,
 	VertexBufferCache* _vbCache,
 	depthStencil* _backDSBuffer,
 	vec2 _windowResolution
@@ -20,12 +19,10 @@ Pipeline::Pipeline(
 	currentRenderTarget(nullptr),
 	light(nullptr),
 	vbCache(_vbCache),
-	registry(_registry),
 	backDSBuffer(_backDSBuffer),
 	backBuffer(_backBuffer),
 	windowResolution(_windowResolution),
-	renderer(context, vbCache),
-	renderBuckets(sizeof(RenderMask::Layer)*8u)
+	renderer(context, vbCache)
 {
 	aliasedSampler.create(true, false);
 	sampler.create(false, false);
@@ -56,62 +53,13 @@ Pipeline::Pipeline(
 
 
 
-void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses)
+void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses, RenderBuckets& renderBuckets)
 {
 	//Registry::View view = registry->getView<CMeshNonIndexed, SpatialData>();
 
-	Timer timer;
-	timer.reset();
 
 	// bind sampler
 	aliasedSampler.bind();
-
-	// Vertex buffer hash functor
-	VertexBufferCacheHash vbHash;
-
-	// Clears buffers
-	for (auto& i : renderBuckets) i.clear();
-
-	// Bucketing
-	auto view = registry->getView<CMeshNonIndexed, SpatialData>();
-	int nObjs = 0;
-	view.each(
-		[&](Entity ent, CMeshNonIndexed& mesh, SpatialData& pos) {
-			uint32_t mask = mesh.renderMask.flags;
-
-			while (mask > 0) {
-				// find bucket index
-				size_t bucketIndex = std::countr_zero(mask);
-
-
-				// Adding object
-				renderBuckets[bucketIndex].emplace_back(
-					mesh.material, mesh.mesh, pos, mesh.sortKey
-				);
-
-				// Next mask
-				mask &= (mask - 1);
-			}
-			nObjs++;
-		}
-	);/*
-	for (auto& obj : view) {
-		CMeshNonIndexed* mesh = obj.get<CMeshNonIndexed>();
-		SpatialData pos = *obj.get<SpatialData>();
-		
-	}*/
-
-	// Array sorting
-	for(size_t i = 0; i < renderBuckets.size(); i++)
-	{
-		std::sort(
-			renderBuckets[i].begin(),
-			renderBuckets[i].end(),
-			[vbHash](const Renderer::RenderObject& a, const Renderer::RenderObject& b) {
-				return a.sortKey < b.sortKey;
-			}
-		);
-	}
 
 
 	// Rendering passes
@@ -197,7 +145,4 @@ vec2 Pipeline::getWindowResolution() const
 	return windowResolution;
 }
 
-Registry* Pipeline::getRegistry() const
-{
-	return registry;
-}
+

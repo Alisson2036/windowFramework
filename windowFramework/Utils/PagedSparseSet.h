@@ -7,7 +7,7 @@
 
 
 
-constexpr auto PAGE_SIZE = 8;
+constexpr size_t PAGE_SIZE = 8;
 
 template<typename T>
 class PagedSparseSet
@@ -17,29 +17,29 @@ public:
 	explicit PagedSparseSet(T defaultValue = T());
 
 	// Updates defaultValue to another value
-	void setDefaultValue(T& defaultValue);
+	void setDefaultValue(const T& defaultValue);
 	
 	// Gets value at index.
 	// if there isn't any, a default
 	// initialized value is created, stored
 	// and returned.
-	T& operator[](const size_t& index);
+	T& operator[](size_t index);
 	
 
-	// Returns value at index.
-	// If that value haven't been initialized,
+	// Returns value at the given index.
+	// If that value has not been initialized,
 	// returns nullptr.
-	T* get(const size_t& index);
+	T* get(size_t index);
 	
 private:
-	inline const size_t getPage(const size_t& index);
-	inline const size_t getIndexInPage(const size_t& index);
-	void initialize_at(const size_t& index);
+	inline const size_t getPage(size_t index);
+	inline const size_t getIndexInPage(size_t index);
+	void initialize_at(size_t index);
 
 
 private:
 	T m_defaultValue;
-	std::vector<std::unique_ptr<std::array<T,1<<PAGE_SIZE>>> m_map;
+	std::vector<std::unique_ptr<std::array<T,size_t(1)<<PAGE_SIZE>>> m_map;
 
 };
 
@@ -50,13 +50,13 @@ inline PagedSparseSet<T>::PagedSparseSet(T defaultValue)
 {}
 
 template<typename T>
-inline void PagedSparseSet<T>::setDefaultValue(T& defaultValue)
+inline void PagedSparseSet<T>::setDefaultValue(const T& defaultValue)
 {
 	m_defaultValue = defaultValue;
 }
 
 template<typename T>
-inline T& PagedSparseSet<T>::operator[](const size_t& index)
+inline T& PagedSparseSet<T>::operator[](size_t index)
 {
 	const auto pageIndex = getPage(index);
 	// Case: If index is not allocated or out of bounds
@@ -69,7 +69,7 @@ inline T& PagedSparseSet<T>::operator[](const size_t& index)
 }
 
 template<typename T>
-inline T* PagedSparseSet<T>::get(const size_t& index)
+inline T* PagedSparseSet<T>::get(size_t index)
 {
 	const auto pageIndex = getPage(index);
 	// Case: If index is not allocated or out of bounds
@@ -81,24 +81,24 @@ inline T* PagedSparseSet<T>::get(const size_t& index)
 }
 
 template<typename T>
-inline const size_t PagedSparseSet<T>::getPage(const size_t& index)
+inline const size_t PagedSparseSet<T>::getPage(size_t index)
 {
 	return index >> PAGE_SIZE;
 }
 
 template<typename T>
-inline const size_t PagedSparseSet<T>::getIndexInPage(const size_t& index)
+inline const size_t PagedSparseSet<T>::getIndexInPage(size_t index)
 {
-	return index & ((1 << PAGE_SIZE) - 1);
+	return index & ((size_t(1) << PAGE_SIZE) - 1);
 }
 
 template<typename T>
-inline void PagedSparseSet<T>::initialize_at(const size_t& index)
+inline void PagedSparseSet<T>::initialize_at(size_t index)
 {
 	// Resizes
-	m_map.resize(max(getPage(index) + 1, m_map.size()));
+	m_map.resize((std::max)(getPage(index) + 1, m_map.size()));
 	// Initializes
-	using PageArrayType = std::array<T, 1 << PAGE_SIZE>;
+	using PageArrayType = std::array<T, size_t(1) << PAGE_SIZE>;
 	m_map[getPage(index)] = std::make_unique<PageArrayType>();
 	m_map[getPage(index)]->fill(m_defaultValue);
 }

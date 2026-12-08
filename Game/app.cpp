@@ -6,7 +6,7 @@ App::App()
 	timeSinceCreation()
 {
 	pipeline = eng.getPipeline();
-	factory = std::make_unique<ComponentFactory>(pipeline->getRegistry());
+	factory = std::make_unique<ComponentFactory>(eng.getRegistry());
 
 	//criando novo target view
 	{
@@ -178,7 +178,7 @@ App::App()
 		whiteCube,
 		SpatialData(vec3(10, 10, 10), vec3())
 	);
-	pipeline->getRegistry()->getComponent<SpatialData>(cubeLight)->setScale(vec3(.2f,.2f,.2f));
+	eng.getRegistry()->getComponent<SpatialData>(cubeLight)->setScale(vec3(.2f,.2f,.2f));
 
 
 	//cria a water
@@ -325,8 +325,8 @@ void App::logic()
 	
 	struct phyBall { };
 	{
-		auto view = pipeline->getRegistry()->getView<SpatialData, phyBall>();
-		size_t ballCount = pipeline->getRegistry()->getComponentCount<phyBall>();
+		auto view = eng.getRegistry()->getView<SpatialData, phyBall>();
+		size_t ballCount = eng.getRegistry()->getComponentCount<phyBall>();
 		// Creating balls
 		while (ballCount < phyObjs.size()) {
 			Entity e = factory->createObject(
@@ -334,7 +334,7 @@ void App::logic()
 				assetManager.getAsset<MeshAsset>("Sphere"),
 				SpatialData()
 			);
-			pipeline->getRegistry()->addComponent(e, phyBall{});
+			eng.getRegistry()->addComponent(e, phyBall{});
 
 			ballCount++;
 		}
@@ -352,7 +352,7 @@ void App::logic()
 	//muda posicao da luz 
 	light.updatePos({ 2.0f + 3, a, 0.0f });
 	//cubeLight.set({ 2.0f + 3,a,0.0f }, {0.f,0.f,0.f});
-	pipeline->getRegistry()->getComponent<SpatialData>(cubeLight)->set(vec3(2.0f + 3, a, 0.0f), vec3());
+	eng.getRegistry()->getComponent<SpatialData>(cubeLight)->set(vec3(2.0f + 3, a, 0.0f), vec3());
 
 	//atualiza timer buffers para a agua
 	float time = timeSinceCreation.getPassedSeconds();
@@ -425,7 +425,15 @@ void App::draw()
 	pipeline->setRenderTarget(nullptr, &shadowMap);
 
 	// ECS draw
-	pipeline->drawScene(std::vector<IRenderPass*>{&shadowPass, &forwardPass, &blitTarget});
+	eng.getRenderSystem()->fetchRenderables();
+	pipeline->drawScene(
+		std::vector<IRenderPass*>{
+			&shadowPass, 
+			&forwardPass, 
+			&blitTarget
+		},
+		eng.getRenderSystem()->getRenderBuckets()
+	);
 
 	//forward render pass
 	//win.Gfx().drawToScreen();

@@ -153,7 +153,7 @@
     <ClCompile Include="ECS\EntityManager.cpp">
       <Filter>Arquivos de Origem</Filter>
     </ClCompile>
-    <ClCompile Include="ECS\ComponentFactory.cpp">
+    <ClCompile Include="Scene\ComponentFactory.cpp">
       <Filter>Arquivos de Origem</Filter>
     </ClCompile>
     <ClCompile Include="Graphics\Caching\VertexBufferCache.cpp">
@@ -205,6 +205,9 @@
       <Filter>Arquivos de Origem</Filter>
     </ClCompile>
     <ClCompile Include="Graphics\RenderPass\BlitPass.cpp">
+      <Filter>Arquivos de Origem</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\RenderSystem.cpp">
       <Filter>Arquivos de Origem</Filter>
     </ClCompile>
   </ItemGroup>
@@ -338,10 +341,10 @@
     <ClInclude Include="ECS\ComponentArray.h">
       <Filter>Arquivos de Cabeçalho</Filter>
     </ClInclude>
-    <ClInclude Include="ECS\Components\Object.h">
+    <ClInclude Include="Scene\Components\Renderable.h">
       <Filter>Arquivos de Cabeçalho</Filter>
     </ClInclude>
-    <ClInclude Include="ECS\ComponentFactory.h">
+    <ClInclude Include="Scene\ComponentFactory.h">
       <Filter>Arquivos de Cabeçalho</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Caching\VertexBufferCache.h">
@@ -414,6 +417,9 @@
       <Filter>Arquivos de Cabeçalho</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\RenderPass\BlitPass.h">
+      <Filter>Arquivos de Cabeçalho</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\RenderSystem.h">
       <Filter>Arquivos de Cabeçalho</Filter>
     </ClInclude>
   </ItemGroup>

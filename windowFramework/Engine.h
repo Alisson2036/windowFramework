@@ -7,6 +7,7 @@
 #include "Input\CursorController.h"
 #include "Input\inputProxy.h"
 #include "Graphics\Caching\VertexBufferCache.h"
+#include "Scene\RenderSystem.h"
 #include "UI\ImGuiManager.h"
 #include "ECS\Registry.h"
 
@@ -38,6 +39,9 @@ public:
     // Acesso ao registry
     Registry* getRegistry();
 
+    // Acesso ao render system
+    RenderSystem* getRenderSystem();
+
     // Acesso ao cache
     VertexBufferCache* getVBCache();
 
@@ -49,6 +53,7 @@ private:
     Registry registry;         // Registro do sistema ECS
     Pipeline pipeline;         // Pipeline de renderização
     VertexBufferCache vbCache; // Vertex buffering cache
+    RenderSystem renderSystem; // Render system for scenes
 
     InputProxy inputProxy;         // Proxy para entrada do usuário
     CursorController mouseControl; // Controlador do cursor do mouse
