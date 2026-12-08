@@ -1,7 +1,7 @@
 #include "ForwardRender.h"
 
 
-ForwardRenderPass::ForwardRenderPass()
+ForwardRenderPass::ForwardRenderPass(ID3D11Device* device)
 	:
 	m_camera(nullptr),
 	m_light(nullptr)
@@ -9,12 +9,12 @@ ForwardRenderPass::ForwardRenderPass()
 
 	//cria projection matrix
 	DirectX::XMMATRIX mat[] = { DirectX::XMMatrixIdentity() };//camera->getProjectionMatrix() };
-	cameraConstantBuffer.create(mat);
+	cameraConstantBuffer.create(device, mat);
 	cameraConstantBuffer.setSlot(1);
 
 	//cria buffer para posicao da camera
 	DirectX::XMVECTOR vec[] = { DirectX::XMVECTOR({0.0f,0.0f,0.0f,0.0f}) };
-	cameraPositionBuffer.create(vec);
+	cameraPositionBuffer.create(device, vec);
 	cameraPositionBuffer.setSlot(1);
 
 }
@@ -46,24 +46,24 @@ void ForwardRenderPass::bind(ID3D11DeviceContext* context)
 	if (m_camera)
 	{
 		DirectX::XMMATRIX a = m_camera->getMatrix();
-		cameraConstantBuffer.update(a);
+		cameraConstantBuffer.update(context, a);
 		DirectX::XMVECTOR b = m_camera->getPositionVector();
-		cameraPositionBuffer.update(b);
+		cameraPositionBuffer.update(context, b);
 	}
 	else
 		_throwMsg("Camera does not exist in the pipeline.");
 	//bind projection matrix
-	cameraConstantBuffer.bind();
+	cameraConstantBuffer.bind(context);
 	//bind camera position
-	cameraPositionBuffer.bind();
+	cameraPositionBuffer.bind(context);
 
 	//luzes..caso existirem
 	if (m_light)
-		m_light->bind(0, 2);
+		m_light->bind(context, 0, 2);
 
 	// Bind target
-	if (target)   target->bind();
-	if (targetDS) targetDS->bind();
+	if (target)   target->bind(context);
+	if (targetDS) targetDS->bind(context);
 
 	ID3D11RenderTargetView* rtv = target ? target->getView() : nullptr;
 	ID3D11DepthStencilView* dsv = targetDS ? targetDS->getView() : nullptr;

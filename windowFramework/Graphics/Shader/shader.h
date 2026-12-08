@@ -16,12 +16,12 @@ public:
  	
 	//construtor para inicializar com VS, PS e IL
 	Shader() = default;
-	Shader(const wchar_t* vertexShader, const wchar_t* pixelShader);
-	void create(const wchar_t* vertexShader, const wchar_t* pixelShader);
-	void create(Microsoft::WRL::ComPtr<ID3DBlob> vertexShader, Microsoft::WRL::ComPtr<ID3DBlob> pixelShader);
+	Shader(ID3D11Device* device, const wchar_t* vertexShader, const wchar_t* pixelShader);
+	void create(ID3D11Device* device, const wchar_t* vertexShader, const wchar_t* pixelShader);
+	void create(ID3D11Device* device, Microsoft::WRL::ComPtr<ID3DBlob> vertexShader, Microsoft::WRL::ComPtr<ID3DBlob> pixelShader);
 
 	//coloca na pipeline
-	void bind();
+	void bind(ID3D11DeviceContext* context);
 
 	bool isInitialized();
 
@@ -29,7 +29,7 @@ public:
 	std::vector<inputBuffer::type> inputParams;
 
 private:
-	void initializeInputInfo();
+	void initializeInputInfo(ID3D11Device* device);
 
 private:
 	bool initialized = false;

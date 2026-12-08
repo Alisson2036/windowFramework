@@ -12,9 +12,9 @@
 class InputLayout : public Bindable
 {
 public:
-	void create(VertexShader* vs, std::vector<D3D11_INPUT_ELEMENT_DESC>elementDescription, D3D11_PRIMITIVE_TOPOLOGY _topology);
+	void create(ID3D11Device* device, VertexShader* vs, std::vector<D3D11_INPUT_ELEMENT_DESC> elementDescription, D3D11_PRIMITIVE_TOPOLOGY _topology);
 
-	void bind() override;
+	void bind(ID3D11DeviceContext* context) override;
 	
 
 

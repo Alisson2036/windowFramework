@@ -2,30 +2,30 @@
 
 
 
-void VertexShader::create(const wchar_t* _shaderFile)
+void VertexShader::create(ID3D11Device* device, const wchar_t* _shaderFile)
 {
 	shaderFile = _shaderFile;
 
 	_throwHr(D3DReadFileToBlob(shaderFile, vertexShaderBlob.GetAddressOf()));
 
 
-	createShader();
+	createShader(device);
 
 	initialized = true;
 }
 
-void VertexShader::create(const Microsoft::WRL::ComPtr<ID3DBlob>& blob)
+void VertexShader::create(ID3D11Device* device, const Microsoft::WRL::ComPtr<ID3DBlob>& blob)
 {
 	vertexShaderBlob = blob;
 
-	createShader();
+	createShader(device);
 
 	initialized = true;
 }
 
-void VertexShader::bind()
+void VertexShader::bind(ID3D11DeviceContext* context)
 {
-	getContext()->VSSetShader(vertexShader.Get(), nullptr, 0);
+	context->VSSetShader(vertexShader.Get(), nullptr, 0);
 }
 
 ID3DBlob* VertexShader::getBlob()
@@ -33,10 +33,10 @@ ID3DBlob* VertexShader::getBlob()
 	return vertexShaderBlob.Get();
 }
 
-void VertexShader::createShader()
+void VertexShader::createShader(ID3D11Device* device)
 {
 	_throwHr(
-		getDevice()->CreateVertexShader(
+		device->CreateVertexShader(
 			vertexShaderBlob->GetBufferPointer(),
 			vertexShaderBlob->GetBufferSize(),
 			nullptr,

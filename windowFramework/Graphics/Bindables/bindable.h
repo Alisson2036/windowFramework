@@ -7,17 +7,10 @@
 class Bindable
 {
 public:
-	virtual void bind() {};
+	virtual ~Bindable() = default;
+	virtual void bind(ID3D11DeviceContext* context) {};
 
-	static void setDevice(ID3D11Device* _device);
-	static void setContext(ID3D11DeviceContext* _deviceContext);
-
-	bool isInitialized();
+	bool isInitialized() const;
 protected:
-
-	ID3D11Device* getDevice();
-	ID3D11DeviceContext* getContext();
-
 	bool initialized = false;
-
 };

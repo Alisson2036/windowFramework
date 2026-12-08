@@ -1,13 +1,14 @@
 #include "Renderer.h"
 
-Renderer::Renderer(ID3D11DeviceContext* context, VertexBufferCache* vbCache)
+Renderer::Renderer(ID3D11Device* device, ID3D11DeviceContext* context, VertexBufferCache* vbCache)
 {
+	m_device = device;
 	m_context = context;
 	m_vbCache = vbCache;
 
 	// Creating instances buffer
 	m_instancesBuffer.push_back(StructuredBuffer<DirectX::XMMATRIX>());
-	m_instancesBuffer[0].create(nullptr, 128);
+	m_instancesBuffer[0].create(m_device, nullptr, 128);
 }
 
 void Renderer::setObjects(std::span<RenderObject> bufferSpan)
@@ -56,7 +57,7 @@ void Renderer::execute(IRenderPass& pass)
 	}
 }
 
-void Renderer::executeBatch(std::vector<DirectX::XMMATRIX>& instances, RenderObject renderObject)
+void Renderer::executeBatch(std::vector<DirectX::XMMATRIX>& instances, const RenderObject& renderObject)
 {
 
 	// VertexBuffer from cache
@@ -66,23 +67,23 @@ void Renderer::executeBatch(std::vector<DirectX::XMMATRIX>& instances, RenderObj
 	);
 
 	// Binds
-	buffer->vBuffer.bind();     // VertexBuffer
-	renderObject.material->bindMaterial(); // Shader and textures
+	buffer->vBuffer.bind(m_context);     // VertexBuffer
+	renderObject.material->bindMaterial(m_context); // Shader and textures
 
 
 	// Calcs the amount of instances to draw in this batch
 	const UINT amount = instances.size();
 
 	// Updates instances buffer
-	m_instancesBuffer[0].update(instances.data(), amount);
+	m_instancesBuffer[0].update(m_context, instances.data(), amount);
 
 	// Binding buffer
-	m_instancesBuffer[0].bind();
+	m_instancesBuffer[0].bind(m_context);
 
 	// Drawing
 	if (buffer->iBuffer.isInitialized())
 	{
-		buffer->iBuffer.bind();
+		buffer->iBuffer.bind(m_context);
 		m_context->DrawIndexedInstanced(buffer->vCount, amount, 0, 0, 0);
 	}
 	else
@@ -93,6 +94,6 @@ void Renderer::executeBatch(std::vector<DirectX::XMMATRIX>& instances, RenderObj
 void Renderer::createNewInstancesBuffer()
 {
 	StructuredBuffer<DirectX::XMMATRIX> newBuffer;
-	newBuffer.create(nullptr, 128u);
+	newBuffer.create(m_device, nullptr, 128u);
 	m_instancesBuffer.push_back(std::move(newBuffer));
 }

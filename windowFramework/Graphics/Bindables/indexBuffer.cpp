@@ -1,6 +1,6 @@
 #include "indexBuffer.h"
 
-void IndexBuffer::create(const UINT data[], int arraySize)
+void IndexBuffer::create(ID3D11Device* device, const UINT data[], int arraySize)
 {
 	D3D11_SUBRESOURCE_DATA subresource = { data };
 
@@ -10,7 +10,7 @@ void IndexBuffer::create(const UINT data[], int arraySize)
 	bufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
 
 	_throwHr(
-		getDevice()->CreateBuffer(
+		device->CreateBuffer(
 			&bufferDesc,
 			&subresource,
 			&indexBuffer
@@ -20,7 +20,7 @@ void IndexBuffer::create(const UINT data[], int arraySize)
 	initialized = true;
 }
 
-void IndexBuffer::bind()
+void IndexBuffer::bind(ID3D11DeviceContext* context)
 {
-	getContext()->IASetIndexBuffer(indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
+	context->IASetIndexBuffer(indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
 }

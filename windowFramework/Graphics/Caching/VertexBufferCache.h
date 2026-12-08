@@ -17,6 +17,8 @@ struct VertexBufferCacheHash {
 class VertexBufferCache
 {
 public:
+    VertexBufferCache(ID3D11Device* device);
+
     struct Buffer
     {
         IndexBuffer iBuffer;
@@ -30,6 +32,7 @@ public:
     Buffer* getBuffer(MeshAsset* mesh, ShaderAsset* shader);
 
 private:
+    ID3D11Device* m_device;
     std::unordered_map <
         std::pair<MeshAsset*, ShaderAsset*>,
         Buffer,

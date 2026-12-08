@@ -11,7 +11,7 @@ template<typename T>
 class StructuredBuffer : public Bindable
 {
 public:
-	void create(const T* data, int _arraySize)
+	void create(ID3D11Device* device, const T* data, int _arraySize)
 	{
 		currentArraySize = (UINT)_arraySize;
 
@@ -28,12 +28,12 @@ public:
 
 		if (data == nullptr)
 		{
-			_throwHr(getDevice()->CreateBuffer(&bufferDesc, NULL, &buffer));
+			_throwHr(device->CreateBuffer(&bufferDesc, NULL, &buffer));
 		}
 		else
 		{
 
-			_throwHr(getDevice()->CreateBuffer(&bufferDesc, &subresource, &buffer));
+			_throwHr(device->CreateBuffer(&bufferDesc, &subresource, &buffer));
 		}
 		// Creates buffer view
 		//criando a view da textura
@@ -45,25 +45,25 @@ public:
 
 		_throwHr
 		(
-			getDevice()->CreateShaderResourceView(buffer.Get(), &viewDesc, bufferView.GetAddressOf())
+			device->CreateShaderResourceView(buffer.Get(), &viewDesc, bufferView.GetAddressOf())
 		);
 
 
 		initialized = true;
 	}
 
-	void update(const T* data, UINT arraySize)
+	void update(ID3D11DeviceContext* context, const T* data, UINT arraySize)
 	{
 		if (arraySize > currentArraySize) _throwMsg("Allocated buffer is not big enough.");
 
 		D3D11_MAPPED_SUBRESOURCE msr = {};
 		_throwHr(
-			getContext()->Map(buffer.Get(), 0u, D3D11_MAP_WRITE_DISCARD, 0u, &msr)
+			context->Map(buffer.Get(), 0u, D3D11_MAP_WRITE_DISCARD, 0u, &msr)
 		);
 
 		memcpy(msr.pData, data, sizeof(T) * arraySize);
 
-		getContext()->Unmap(buffer.Get(), 0u);
+		context->Unmap(buffer.Get(), 0u);
 	}
 
 	UINT getArraySize()
@@ -76,10 +76,9 @@ public:
 		bufferSlot = n;
 	}
 
-	void bind() override
+	void bind(ID3D11DeviceContext* context) override
 	{
-	
-		getContext()->VSSetShaderResources(bufferSlot, 1, bufferView.GetAddressOf());
+		context->VSSetShaderResources(bufferSlot, 1, bufferView.GetAddressOf());
 	}
 
 private:

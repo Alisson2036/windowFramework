@@ -1,6 +1,6 @@
 #include "texture.h"
 
-void Texture::create(Image& img, bool hasAntiAliasing)
+void Texture::create(ID3D11Device* device, Image& img, bool hasAntiAliasing)
 {
 	antialiased = hasAntiAliasing;
 
@@ -27,7 +27,7 @@ void Texture::create(Image& img, bool hasAntiAliasing)
 	//criando a texture
 	_throwHr
 	(
-		getDevice()->CreateTexture2D(&texDesc, &sd, texture.GetAddressOf())
+		device->CreateTexture2D(&texDesc, &sd, texture.GetAddressOf())
 	);
 
 
@@ -41,7 +41,7 @@ void Texture::create(Image& img, bool hasAntiAliasing)
 
 	_throwHr
 	(
-		getDevice()->CreateShaderResourceView(texture.Get(), &viewDesc, textureView.GetAddressOf())
+		device->CreateShaderResourceView(texture.Get(), &viewDesc, textureView.GetAddressOf())
 	);
 
 	resolution = vec2(d.width, d.height);
@@ -67,7 +67,7 @@ void Texture::create(Microsoft::WRL::ComPtr<ID3D11Texture2D> pTex, Microsoft::WR
 }
 
 
-void Texture::createWithMipMap(Image& img, bool hasAntiAliasing)
+void Texture::createWithMipMap(ID3D11Device* device, ID3D11DeviceContext* context, Image& img, bool hasAntiAliasing)
 {
 	antialiased = hasAntiAliasing;
 
@@ -93,11 +93,11 @@ void Texture::createWithMipMap(Image& img, bool hasAntiAliasing)
 	//criando a textura, sem a imagem
 	_throwHr
 	(
-		getDevice()->CreateTexture2D(&texDesc, nullptr, texture.GetAddressOf())
+		device->CreateTexture2D(&texDesc, nullptr, texture.GetAddressOf())
 	);
 
 	//coloca a imagem no primeiro nivel mip
-	getContext()->UpdateSubresource(
+	context->UpdateSubresource(
 		texture.Get(),
 		0u,
 		nullptr,
@@ -116,23 +116,23 @@ void Texture::createWithMipMap(Image& img, bool hasAntiAliasing)
 
 	_throwHr
 	(
-		getDevice()->CreateShaderResourceView(texture.Get(), &viewDesc, textureView.GetAddressOf())
+		device->CreateShaderResourceView(texture.Get(), &viewDesc, textureView.GetAddressOf())
 	);
 
 	//cria o MipMap
-	getContext()->GenerateMips(textureView.Get());
+	context->GenerateMips(textureView.Get());
 
 	resolution = vec2(d.width, d.height);
 }
 
-void Texture::update(Image& img)
+void Texture::update(ID3D11DeviceContext* context, Image& img)
 {
 	Image::data d = img.getData();
 
 	resolution = vec2(d.width, d.height);
 
 	//coloca a imagem no primeiro nivel mip
-	getContext()->UpdateSubresource(
+	context->UpdateSubresource(
 		texture.Get(),
 		0u,
 		nullptr,
@@ -152,9 +152,9 @@ void Texture::setSlot(unsigned short slot)
 	textureSlot = slot;
 }
 
-void Texture::bind()
+void Texture::bind(ID3D11DeviceContext* context)
 {
-	getContext()->PSSetShaderResources(textureSlot, 1u, textureView.GetAddressOf());
+	context->PSSetShaderResources(textureSlot, 1u, textureView.GetAddressOf());
 }
 
 vec2 Texture::getResolution()

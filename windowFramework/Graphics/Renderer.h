@@ -14,6 +14,7 @@ class Renderer
 {
 public:
 	Renderer(
+		ID3D11Device* device,
 		ID3D11DeviceContext* context,
 		VertexBufferCache* vbCache
 	);
@@ -39,12 +40,13 @@ private:
 
 		UINT instanceCount;
 	};
-	void executeBatch(std::vector<DirectX::XMMATRIX>& instances, RenderObject renderObject);
+	void executeBatch(std::vector<DirectX::XMMATRIX>& instances, const RenderObject& renderObject);
 
 	void createNewInstancesBuffer();
 
 private:
 
+	ID3D11Device* m_device;
 	ID3D11DeviceContext* m_context;
 
 	std::span<RenderObject> m_objectBuffer;

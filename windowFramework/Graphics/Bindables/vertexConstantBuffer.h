@@ -15,27 +15,27 @@ public:
     static_assert(sizeof(T) % 16 == 0, "Constant buffer struct size must be a multiple of 16 bytes. Add padding to your struct.");
 
     // Create from a single object
-    void create(const T& data)
+    void create(ID3D11Device* device, const T& data)
     {
-        create_internal(&data, 1);
+        create_internal(device, &data, 1);
     }
 
     // Create from an array
-    void create(std::span<const T> data)
+    void create(ID3D11Device* device, std::span<const T> data)
     {
-        create_internal(data.data(), static_cast<UINT>(data.size()));
+        create_internal(device, data.data(), static_cast<UINT>(data.size()));
     }
 
     // Update from a single object
-    void update(const T& data)
+    void update(ID3D11DeviceContext* context, const T& data)
     {
-        update_internal(&data, 1);
+        update_internal(context, &data, 1);
     }
 
     // Update from an array
-    void update(std::span<const T> data)
+    void update(ID3D11DeviceContext* context, std::span<const T> data)
     {
-        update_internal(data.data(), static_cast<UINT>(data.size()));
+        update_internal(context, data.data(), static_cast<UINT>(data.size()));
     }
 
     void setSlot(int n)
@@ -43,14 +43,14 @@ public:
         bufferSlot = n;
     }
 
-    void bind() override
+    void bind(ID3D11DeviceContext* context) override
     {  
-        getContext()->VSSetConstantBuffers(bufferSlot, 1, constantBuffer.GetAddressOf());
+        context->VSSetConstantBuffers(bufferSlot, 1, constantBuffer.GetAddressOf());
     }
 
 protected:
 
-    void create_internal(const T* data, UINT count)
+    void create_internal(ID3D11Device* device, const T* data, UINT count)
     {
         assert(count > 0 && "Cannot create a constant buffer of size 0.");
 
@@ -68,11 +68,11 @@ protected:
         // If data is null, just allocate memory
         D3D11_SUBRESOURCE_DATA* pSubresource = data ? &subresource : nullptr;
 
-        _throwHr(getDevice()->CreateBuffer(&constantBufferDesc, pSubresource, &constantBuffer));
+        _throwHr(device->CreateBuffer(&constantBufferDesc, pSubresource, &constantBuffer));
         this->initialized = true;
     }
 
-    void update_internal(const T* data, UINT count)
+    void update_internal(ID3D11DeviceContext* context, const T* data, UINT count)
     {
         if (count == 0 || !data) return;
 
@@ -81,13 +81,13 @@ protected:
 
         D3D11_MAPPED_SUBRESOURCE msr = {};
         _throwHr(
-            getContext()->Map(constantBuffer.Get(), 0u, D3D11_MAP_WRITE_DISCARD, 0u, &msr)
+            context->Map(constantBuffer.Get(), 0u, D3D11_MAP_WRITE_DISCARD, 0u, &msr)
         );
 
         // Fixed: replaced objectSize * arraySize with sizeof(T) * elementsToCopy
         memcpy(msr.pData, data, sizeof(T) * elementsToCopy);
 
-        getContext()->Unmap(constantBuffer.Get(), 0u);
+        context->Unmap(constantBuffer.Get(), 0u);
     }
 
     // constant buffer

@@ -1,6 +1,6 @@
 #include "depthStencil.h"
 
-void depthStencil::create(vec2 bufferResolution)
+void depthStencil::create(ID3D11Device* device, vec2 bufferResolution)
 {
 	resolution = bufferResolution; 
 	
@@ -12,7 +12,7 @@ void depthStencil::create(vec2 bufferResolution)
 	depthStencilDesc.DepthEnable = TRUE;
 	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
 	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
-	_throwHr(getDevice()->CreateDepthStencilState(&depthStencilDesc, depthStencilState.GetAddressOf()));
+	_throwHr(device->CreateDepthStencilState(&depthStencilDesc, depthStencilState.GetAddressOf()));
 
 
 	//criando a textura do depth buffer
@@ -26,7 +26,7 @@ void depthStencil::create(vec2 bufferResolution)
 	depthTextureDesc.SampleDesc.Count = 1u;
 	depthTextureDesc.SampleDesc.Quality = 0u;
 	depthTextureDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE;
-	_throwHr(getDevice()->CreateTexture2D(&depthTextureDesc, nullptr, pTexture.GetAddressOf()));
+	_throwHr(device->CreateTexture2D(&depthTextureDesc, nullptr, pTexture.GetAddressOf()));
 
 	//criando a view da textura
 	D3D11_SHADER_RESOURCE_VIEW_DESC viewDesc = {};
@@ -36,7 +36,7 @@ void depthStencil::create(vec2 bufferResolution)
 	viewDesc.Texture2D.MostDetailedMip = 0;
 	_throwHr
 	(
-		getDevice()->CreateShaderResourceView(pTexture.Get(), &viewDesc, textureView.GetAddressOf())
+		device->CreateShaderResourceView(pTexture.Get(), &viewDesc, textureView.GetAddressOf())
 	);
 
 	//criando DepthStencilView
@@ -44,7 +44,7 @@ void depthStencil::create(vec2 bufferResolution)
 	depthStencilViewDesc.Format = DXGI_FORMAT_D32_FLOAT;
 	depthStencilViewDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
 	depthStencilViewDesc.Texture2D.MipSlice = 0u;
-	_throwHr(getDevice()->CreateDepthStencilView(pTexture.Get(), &depthStencilViewDesc, depthStencilView.GetAddressOf()));
+	_throwHr(device->CreateDepthStencilView(pTexture.Get(), &depthStencilViewDesc, depthStencilView.GetAddressOf()));
 
 	//criando a textura
 	texInterface.create(pTexture.Get(), textureView.Get());
@@ -52,18 +52,18 @@ void depthStencil::create(vec2 bufferResolution)
 	initialized = true;
 }
 
-void depthStencil::bind()
+void depthStencil::bind(ID3D11DeviceContext* context)
 {
-	getContext()->OMSetDepthStencilState(depthStencilState.Get(), 1u);
+	context->OMSetDepthStencilState(depthStencilState.Get(), 1u);
 	D3D11_VIEWPORT viewport = { 0.0f, 0.0f, (float)resolution.x, (float)resolution.y, 0.0f, 1.0f };
-	getContext()->RSSetViewports(1, &viewport);
+	context->RSSetViewports(1, &viewport);
 }
 
-void depthStencil::clear()
+void depthStencil::clear(ID3D11DeviceContext* context)
 {
 	if (!initialized) _throwMsg("Depth Stencil has not been initialized.");
 
-	getContext()->ClearDepthStencilView(depthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0u);
+	context->ClearDepthStencilView(depthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0u);
 }
 
 ID3D11DepthStencilView* depthStencil::getView()

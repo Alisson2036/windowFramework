@@ -1,33 +1,33 @@
 #include "shader.h"
 
-Shader::Shader(const wchar_t* vertexShader, const wchar_t* pixelShader)
+Shader::Shader(ID3D11Device* device, const wchar_t* vertexShader, const wchar_t* pixelShader)
 {
-	create(vertexShader, pixelShader);
+	create(device, vertexShader, pixelShader);
 }
 
-void Shader::create(const wchar_t* vertexShader, const wchar_t* pixelShader)
+void Shader::create(ID3D11Device* device, const wchar_t* vertexShader, const wchar_t* pixelShader)
 {
-	vs.create(vertexShader);
+	vs.create(device, vertexShader);
 
-	ps.create(pixelShader);
+	ps.create(device, pixelShader);
 
-	initializeInputInfo();
+	initializeInputInfo(device);
 
 }
-void Shader::create(Microsoft::WRL::ComPtr<ID3DBlob> vertexShader, Microsoft::WRL::ComPtr<ID3DBlob> pixelShader)
+void Shader::create(ID3D11Device* device, Microsoft::WRL::ComPtr<ID3DBlob> vertexShader, Microsoft::WRL::ComPtr<ID3DBlob> pixelShader)
 {
-	vs.create(vertexShader);
+	vs.create(device, vertexShader);
 
-	ps.create(pixelShader);
+	ps.create(device, pixelShader);
 
-	initializeInputInfo();
+	initializeInputInfo(device);
 }
-void Shader::bind()
+void Shader::bind(ID3D11DeviceContext* context)
 {
 
-	if (vs.isInitialized()) vs.bind();
-	if (ps.isInitialized()) ps.bind();
-	if (il.isInitialized()) il.bind();
+	if (vs.isInitialized()) vs.bind(context);
+	if (ps.isInitialized()) ps.bind(context);
+	if (il.isInitialized()) il.bind(context);
 }
 bool Shader::isInitialized()
 {
@@ -39,7 +39,7 @@ bool Shader::hasPerInstanceData()
 	return hasInstancedData;
 }
 
-void Shader::initializeInputInfo()
+void Shader::initializeInputInfo(ID3D11Device* device)
 {
 	std::vector<D3D11_INPUT_ELEMENT_DESC> desc;
 	ShaderDesc sd(vs.getBlob());
@@ -75,7 +75,7 @@ void Shader::initializeInputInfo()
 
 
 	//CRIA INPUT LAYOUT
-	il.create(&vs, desc, D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	il.create(device, &vs, desc, D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	initialized = true;
 }

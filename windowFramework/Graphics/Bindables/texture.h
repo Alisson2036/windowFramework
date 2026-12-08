@@ -12,20 +12,20 @@ class Texture : public Bindable
 {
 public:
 
-	void create(Image& img, bool hasAntiAliasing=true);
+	void create(ID3D11Device* device, Image& img, bool hasAntiAliasing=true);
 	void create(
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> pTexture,
 		Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> textureView
 	);
-	void createWithMipMap(Image& img, bool hasAntiAliasing = true);
+	void createWithMipMap(ID3D11Device* device, ID3D11DeviceContext* context, Image& img, bool hasAntiAliasing = true);
 
-	void update(Image& img);
+	void update(ID3D11DeviceContext* context, Image& img);
 
 	bool isAntialiased();
 
 	void setSlot(unsigned short slot);
 
-	void bind() override;
+	void bind(ID3D11DeviceContext* context) override;
 
 	vec2 getResolution();
 

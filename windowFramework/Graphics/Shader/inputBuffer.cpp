@@ -115,11 +115,12 @@ void inputBuffer::setLast(const void* const data, const std::string type)
 	this->set(data, this->getElementCount() - 1, type);
 }
 
-void inputBuffer::createVertexBuffer(VertexBuffer& vb)
+void inputBuffer::createVertexBuffer(ID3D11Device* device, VertexBuffer& vb)
 {
 	if (!initialized) _throwMsg("Class not initialized");
 
 	vb.create(
+		device,
 		buffer.data(),
 		getElementCount(),
 		elementSize

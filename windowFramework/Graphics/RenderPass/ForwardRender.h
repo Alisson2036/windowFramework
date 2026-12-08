@@ -10,7 +10,7 @@
 class ForwardRenderPass : public IRenderPass
 {
 public:
-	ForwardRenderPass();
+	ForwardRenderPass(ID3D11Device* device);
 
 	RenderMask::Layer getRenderMaskFilter() override;
 	

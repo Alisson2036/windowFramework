@@ -14,21 +14,21 @@ class renderTarget : private Bindable
 {
 
 public:
-	void create(vec2 targetSize);
-	void create(Microsoft::WRL::ComPtr<ID3D11Texture2D> texture);
+	void create(ID3D11Device* device, vec2 targetSize);
+	void create(ID3D11Device* device, Microsoft::WRL::ComPtr<ID3D11Texture2D> texture);
 
 	Texture* getTexture();
 	vec2 getResolution();
 
-	void clear();
-	void fill(float r, float g, float b);
+	void clear(ID3D11DeviceContext* context);
+	void fill(ID3D11DeviceContext* context, float r, float g, float b);
 
 	ID3D11RenderTargetView* getView();
-	void bind() override;
-	void bindCustomViewport(UINT x, UINT y, UINT width, UINT height);
+	void bind(ID3D11DeviceContext* context) override;
+	void bindCustomViewport(ID3D11DeviceContext* context, UINT x, UINT y, UINT width, UINT height);
 
 private:
-	void create_internal(D3D11_TEXTURE2D_DESC texDesc, Microsoft::WRL::ComPtr<ID3D11Texture2D>& pTexture);
+	void create_internal(ID3D11Device* device, D3D11_TEXTURE2D_DESC texDesc, Microsoft::WRL::ComPtr<ID3D11Texture2D>& pTexture);
 
 private:
 	Texture texInterface;

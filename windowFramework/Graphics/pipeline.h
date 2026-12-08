@@ -41,8 +41,6 @@ public:
 
 	void drawScene(std::vector<IRenderPass*>&& renderPasses, RenderBuckets& renderBuckets);
 
-	// Render passes
-
 
 	// --Setters--
 	void setLight(Light* _light);
@@ -66,7 +64,6 @@ private:
 
 
 	// Back buffer e depth stencil da janela
-
 	renderTarget* backBuffer;
 	depthStencil* backDSBuffer;
 

@@ -45,6 +45,9 @@ public:
     // Acesso ao cache
     VertexBufferCache* getVBCache();
 
+    ID3D11Device* getDevice();
+    ID3D11DeviceContext* getDeviceContext();
+
 private:
     vec2 screenSize;           // Tamanho da tela (largura, altura)
     Window win;                // Gerencia a janela da aplicação

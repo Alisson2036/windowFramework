@@ -2,11 +2,11 @@
 
 
 
-void InputLayout::create(VertexShader* vs,std::vector<D3D11_INPUT_ELEMENT_DESC>elementDescription, D3D11_PRIMITIVE_TOPOLOGY _topology)
+void InputLayout::create(ID3D11Device* device, VertexShader* vs, std::vector<D3D11_INPUT_ELEMENT_DESC> elementDescription, D3D11_PRIMITIVE_TOPOLOGY _topology)
 {
 	topology = _topology;
 
-	getDevice()->CreateInputLayout(
+	device->CreateInputLayout(
 		elementDescription.data(),
 		(UINT)elementDescription.size(),
 		vs->getBlob()->GetBufferPointer(),
@@ -16,9 +16,9 @@ void InputLayout::create(VertexShader* vs,std::vector<D3D11_INPUT_ELEMENT_DESC>e
 	initialized = true;
 }
 
-void InputLayout::bind()
+void InputLayout::bind(ID3D11DeviceContext* context)
 {
-	getContext()->IASetPrimitiveTopology(topology);
-	getContext()->IASetInputLayout(pInputLayout.Get());
+	context->IASetPrimitiveTopology(topology);
+	context->IASetInputLayout(pInputLayout.Get());
 
 }

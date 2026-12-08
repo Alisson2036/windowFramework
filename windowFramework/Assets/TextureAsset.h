@@ -10,8 +10,8 @@
 class TextureAsset : public IAsset
 {
 public:
-    TextureAsset(Image&& img);
-    TextureAsset(const std::filesystem::path& path, bool generateMipMap);
+    TextureAsset(ID3D11Device* device, ID3D11DeviceContext* context, Image&& img);
+    TextureAsset(ID3D11Device* device, ID3D11DeviceContext* context, const std::filesystem::path& path, bool generateMipMap);
 
     void Load() override;
     void Unload() override;
@@ -27,6 +27,8 @@ private:
     std::string fileName;           // Nome do arquivo
     bool loaded = false;            // Indica se o asset está carregado
 
+    ID3D11Device* m_device = nullptr;
+    ID3D11DeviceContext* m_context = nullptr;
     Texture tex; // Gpu-side texture
     Image m_img;   // Cpu-side texture
     bool mipMap; // Needs MipMap generation

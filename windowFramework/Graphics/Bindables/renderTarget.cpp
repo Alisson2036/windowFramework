@@ -1,6 +1,6 @@
 #include "renderTarget.h"
 
-void renderTarget::create(vec2 targetSize)
+void renderTarget::create(ID3D11Device* device, vec2 targetSize)
 {
 
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> pTexture;
@@ -22,19 +22,19 @@ void renderTarget::create(vec2 targetSize)
 	//criando a textura vazia
 	_throwHr
 	(
-		getDevice()->CreateTexture2D(&texDesc, nullptr, pTexture.GetAddressOf())
+		device->CreateTexture2D(&texDesc, nullptr, pTexture.GetAddressOf())
 	);
 
-	create_internal(texDesc, pTexture);
+	create_internal(device, texDesc, pTexture);
 }
 
-void renderTarget::create(Microsoft::WRL::ComPtr<ID3D11Texture2D> texture)
+void renderTarget::create(ID3D11Device* device, Microsoft::WRL::ComPtr<ID3D11Texture2D> texture)
 {
 	D3D11_TEXTURE2D_DESC texDesc = {};
 	texture->GetDesc(&texDesc);
 
 
-	create_internal(texDesc, texture);
+	create_internal(device, texDesc, texture);
 }
 
 ID3D11RenderTargetView* renderTarget::getView()
@@ -42,28 +42,28 @@ ID3D11RenderTargetView* renderTarget::getView()
 	return renderTargetView.Get();
 }
 
-void renderTarget::bind()
+void renderTarget::bind(ID3D11DeviceContext* context)
 {
 	D3D11_VIEWPORT viewport = { 0.0f, 0.0f, (float)targetResolution.x, (float)targetResolution.y, 0.0f, 1.0f };
-	getContext()->RSSetViewports(1, &viewport);
+	context->RSSetViewports(1, &viewport);
 
 
 }
 
-void renderTarget::bindCustomViewport(UINT x, UINT y, UINT width, UINT height)
+void renderTarget::bindCustomViewport(ID3D11DeviceContext* context, UINT x, UINT y, UINT width, UINT height)
 {
 	D3D11_VIEWPORT viewport = { 
-		x,
-		y,
-		width,
-		height,
+		(float)x,
+		(float)y,
+		(float)width,
+		(float)height,
 		0.0f, 
 		1.0f 
 	};
-	getContext()->RSSetViewports(1, &viewport);
+	context->RSSetViewports(1, &viewport);
 }
 
-void renderTarget::create_internal(D3D11_TEXTURE2D_DESC texDesc, Microsoft::WRL::ComPtr<ID3D11Texture2D>& pTexture)
+void renderTarget::create_internal(ID3D11Device* device, D3D11_TEXTURE2D_DESC texDesc, Microsoft::WRL::ComPtr<ID3D11Texture2D>& pTexture)
 {
 
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> textureView;
@@ -73,7 +73,7 @@ void renderTarget::create_internal(D3D11_TEXTURE2D_DESC texDesc, Microsoft::WRL:
 	//criando a render target da textura
 	_throwHr
 	(
-		getDevice()->CreateRenderTargetView(
+		device->CreateRenderTargetView(
 			pTexture.Get(),
 			nullptr,
 			renderTargetView.GetAddressOf()
@@ -91,7 +91,7 @@ void renderTarget::create_internal(D3D11_TEXTURE2D_DESC texDesc, Microsoft::WRL:
 
 		_throwHr
 		(
-			getDevice()->CreateShaderResourceView(pTexture.Get(), &viewDesc, textureView.GetAddressOf())
+			device->CreateShaderResourceView(pTexture.Get(), &viewDesc, textureView.GetAddressOf())
 		);
 
 		// Creates texture
@@ -99,10 +99,7 @@ void renderTarget::create_internal(D3D11_TEXTURE2D_DESC texDesc, Microsoft::WRL:
 	}
 
 
-	const float f[4] = { 0.f,0.f,0.f, 1.0f };
-	getContext()->ClearRenderTargetView(renderTargetView.Get(), f);
-
-
+	initialized = true;
 }
 
 Texture* renderTarget::getTexture()
@@ -117,15 +114,15 @@ vec2 renderTarget::getResolution()
 	return targetResolution;
 }
 
-void renderTarget::clear()
+void renderTarget::clear(ID3D11DeviceContext* context)
 {
 	const float f[4] = { 0.f,0.f,0.f, 1.0f };
-	getContext()->ClearRenderTargetView(renderTargetView.Get(), f);
+	context->ClearRenderTargetView(renderTargetView.Get(), f);
 
 }
 
-void renderTarget::fill(float r, float g, float b)
+void renderTarget::fill(ID3D11DeviceContext* context, float r, float g, float b)
 {
 	const float f[4] = { r, g, b, 1.0f };
-	getContext()->ClearRenderTargetView(renderTargetView.Get(), f);
+	context->ClearRenderTargetView(renderTargetView.Get(), f);
 }

@@ -16,6 +16,7 @@ Engine::Engine(UINT screenSizeX, UINT screenSizeY)
 		gfx.getBackDSBuffer(),		
 		vec2((float)screenSizeX, (float)screenSizeY)
 	),
+	vbCache(gfx.getDevice()),
 	renderSystem(&registry),
 	inputProxy(&mouse, &keyboard),
 	mouseControl(win.getWindowHandle(), &win.currentCursor)
@@ -83,5 +84,15 @@ RenderSystem* Engine::getRenderSystem()
 VertexBufferCache* Engine::getVBCache()
 {
 	return &vbCache;
+}
+
+ID3D11Device* Engine::getDevice()
+{
+	return gfx.getDevice();
+}
+
+ID3D11DeviceContext* Engine::getDeviceContext()
+{
+	return gfx.getDeviceContext();
 }
 

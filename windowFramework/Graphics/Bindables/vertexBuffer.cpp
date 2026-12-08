@@ -1,6 +1,6 @@
 #include "vertexBuffer.h"
 
-void VertexBuffer::create(const void* data, int arraySize, int objectSize, bool _isMutable)
+void VertexBuffer::create(ID3D11Device* device, const void* data, int arraySize, int objectSize, bool _isMutable)
 {
 	stride = (UINT)objectSize;
 	offset = 0;
@@ -17,7 +17,7 @@ void VertexBuffer::create(const void* data, int arraySize, int objectSize, bool 
 	vertexBufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
 
 
-	_throwHr(getDevice()->CreateBuffer(&vertexBufferDesc, &subresource, &vertexBuffer));
+	_throwHr(device->CreateBuffer(&vertexBufferDesc, &subresource, &vertexBuffer));
 	initialized = true;
 	isMutable = _isMutable;
 }
@@ -27,12 +27,12 @@ void VertexBuffer::setSlot(unsigned int n)
 	slot = n;
 }
 
-void VertexBuffer::update(const void* data)
+void VertexBuffer::update(ID3D11DeviceContext* context, const void* data)
 {
 	if (!initialized) _throwMsg("Vertex Buffer has not been initialized.");
 	if (!isMutable) _throwMsg("Vertex Buffer is not mutable.");
 
-	getContext()->UpdateSubresource(
+	context->UpdateSubresource(
 		vertexBuffer.Get(),
 		0,
 		nullptr,
@@ -42,7 +42,7 @@ void VertexBuffer::update(const void* data)
 	);
 }
 
-void VertexBuffer::bind()
+void VertexBuffer::bind(ID3D11DeviceContext* context)
 {
-	getContext()->IASetVertexBuffers(slot, 1, vertexBuffer.GetAddressOf(), &stride, &offset);
+	context->IASetVertexBuffers(slot, 1, vertexBuffer.GetAddressOf(), &stride, &offset);
 }

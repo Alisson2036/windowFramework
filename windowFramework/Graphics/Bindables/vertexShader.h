@@ -10,15 +10,15 @@ class VertexShader : public Bindable
 {
 public:
 
-	void create(const wchar_t* _shaderFile);
-	void create(const Microsoft::WRL::ComPtr<ID3DBlob>& blob);
+	void create(ID3D11Device* device, const wchar_t* _shaderFile);
+	void create(ID3D11Device* device, const Microsoft::WRL::ComPtr<ID3DBlob>& blob);
 
-	void bind() override;
+	void bind(ID3D11DeviceContext* context) override;
 
 	ID3DBlob* getBlob();
 
 private:
-	void createShader();
+	void createShader(ID3D11Device* device);
 
 	const wchar_t* shaderFile;
 	Microsoft::WRL::ComPtr<ID3D11VertexShader> vertexShader;

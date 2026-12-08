@@ -1,13 +1,18 @@
 #include "TextureAsset.h"
 
 
-TextureAsset::TextureAsset(Image&& img)
+TextureAsset::TextureAsset(ID3D11Device* device, ID3D11DeviceContext* context, Image&& img)
 	:
+	m_device(device),
+	m_context(context),
 	m_img(std::move(img)),
 	mipMap(false)
 {}
 
-TextureAsset::TextureAsset(const std::filesystem::path& path, bool generateMipMap)
+TextureAsset::TextureAsset(ID3D11Device* device, ID3D11DeviceContext* context, const std::filesystem::path& path, bool generateMipMap)
+	:
+	m_device(device),
+	m_context(context)
 {
 	filePath = path;
 	fileName = path.filename().string();
@@ -21,8 +26,8 @@ void TextureAsset::Load()
 	{
 		m_img.loadFile(filePath.c_str());
 	}
-	if (mipMap) tex.createWithMipMap(m_img);
-	else tex.create(m_img);
+	if (mipMap) tex.createWithMipMap(m_device, m_context, m_img);
+	else tex.create(m_device, m_img);
 	loaded = true;
 }
 

@@ -5,9 +5,8 @@ template <typename T>
 class ConstantPixelBuffer : public ConstantVertexBuffer<T>
 {
 public:
-	void bind() override
+	void bind(ID3D11DeviceContext* context) override
 	{
-		
-		this->getContext()->PSSetConstantBuffers(this->bufferSlot, 1, this->constantBuffer.GetAddressOf());
+		context->PSSetConstantBuffers(this->bufferSlot, 1, this->constantBuffer.GetAddressOf());
 	}
 };

@@ -1,31 +1,22 @@
 #include "light.h"
 
-Light::Light()
+Light::Light(ID3D11Device* device)
 {
-
-	//DirectX::XMVECTOR b[] = {
-	//	DirectX::XMVECTOR{0.0f,0.0f,0.0f},
-	//	DirectX::XMVECTOR{0.0f,0.0f,0.0f},
-	//	DirectX::XMVECTOR{0.0f,0.0f,0.0f},
-	//	DirectX::XMVECTOR{0.0f,0.0f,0.0f},
-	//	DirectX::XMVECTOR{0.0f,0.0f,0.0f},
-	//};
-
 	DirectX::XMVECTOR b[] =
 	{
 		DirectX::XMVECTOR{0.0f,0.0f,0.0f,0.0f}
 	};
-	buf.create(b);
+	buf.create(device, b);
 	buf.setSlot(0);
 
 	//cria light projection matrix
 	DirectX::XMMATRIX mat[] = { DirectX::XMMatrixIdentity() };
-	matBuf.create(mat);
+	matBuf.create(device, mat);
 	matBuf.setSlot(0);
 	
 }
 
-void Light::updatePos(vec3 Position)
+void Light::updatePos(ID3D11DeviceContext* context, vec3 Position)
 {
 	if (cam)
 	{
@@ -33,7 +24,7 @@ void Light::updatePos(vec3 Position)
 		DirectX::XMMATRIX mat;
 		mat = cam->getMatrix();
 		DirectX::XMMATRIX pMat[] = { mat };
-		matBuf.update(pMat);
+		matBuf.update(context, pMat);
 	}
 
 
@@ -42,7 +33,7 @@ void Light::updatePos(vec3 Position)
 		DirectX::XMVECTOR{Position.x, Position.y, Position.z,1.0f},
 	};
 
-	buf.update(b);
+	buf.update(context, b);
 }
 
 void Light::setShadowMapProjectionCam(Camera* _cam)
@@ -55,15 +46,15 @@ Camera* Light::getCamera()
 	return cam;
 }
 
-void Light::bind(int pixelBufferSlote, int vertexBufferSlot)
+void Light::bind(ID3D11DeviceContext* context, int pixelBufferSlote, int vertexBufferSlot)
 {
 	buf.setSlot(pixelBufferSlote);
-	buf.bind();
+	buf.bind(context);
 
 	//mudar depois
 	if (cam)
 	{
 		matBuf.setSlot(vertexBufferSlot);
-		matBuf.bind();
+		matBuf.bind(context);
 	}
 }

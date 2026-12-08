@@ -8,12 +8,12 @@
 class VertexBuffer : public Bindable
 {
 public:
-	void create(const void* data, int arraySize, int objectSize, bool _isMutable = false);
+	void create(ID3D11Device* device, const void* data, int arraySize, int objectSize, bool _isMutable = false);
 
 	void setSlot(unsigned int n);
-	void update(const void* data);
+	void update(ID3D11DeviceContext* context, const void* data);
 
-	void bind() override;
+	void bind(ID3D11DeviceContext* context) override;
 
 private:
 	//vertex buffer

@@ -10,11 +10,11 @@
 class depthStencil : public Bindable
 {
 public:
-	void create(vec2 bufferResolution);
+	void create(ID3D11Device* device, vec2 bufferResolution);
 
-	void bind() override;
+	void bind(ID3D11DeviceContext* context) override;
 
-	void clear();
+	void clear(ID3D11DeviceContext* context);
 
 	ID3D11DepthStencilView* getView();
 	Texture* getTexture();

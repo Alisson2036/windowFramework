@@ -43,7 +43,7 @@ public:
 	void setArray(const void* data, UINT elementCount, std::string type);
 	void setLast(const void* data, const std::string type);
 
-	void createVertexBuffer(VertexBuffer& vb);
+	void createVertexBuffer(ID3D11Device* device, VertexBuffer& vb);
 
 
 

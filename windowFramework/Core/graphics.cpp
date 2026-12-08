@@ -49,9 +49,7 @@ Graphics::Graphics(HWND hWnd, int _windowSizeX, int _windowSizeY)
 	_throwHr(hr);
 	
 
-	//inicia bindables
-	Bindable::setDevice(d3dDevice.Get());
-	Bindable::setContext(deviceContext.Get());
+	
 	
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> pBackBuffer;
 	hr = swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), &pBackBuffer);
@@ -59,13 +57,13 @@ Graphics::Graphics(HWND hWnd, int _windowSizeX, int _windowSizeY)
 	if (pBackBuffer != nullptr) 
 	{
 		//d3dDevice->CreateRenderTargetView(pBackBuffer.Get(), nullptr, renderTargetView.GetAddressOf());
-		backBuffer.create(pBackBuffer);
+		backBuffer.create(d3dDevice.Get(), pBackBuffer);
 		renderTargetView = backBuffer.getView();
 	}
 	else _throw;
 	
 	
-	depthStencilBuffer.create(vec2((float)windowSizeX, (float)windowSizeY));
+	depthStencilBuffer.create(d3dDevice.Get(), vec2((float)windowSizeX, (float)windowSizeY));
 	
 	drawToScreen();
 }
@@ -96,9 +94,9 @@ depthStencil* Graphics::getBackDSBuffer()
 void Graphics::drawToScreen()
 {
 	//configura viewport
-	backBuffer.bind();
+	backBuffer.bind(deviceContext.Get());
 	//bind depth stencil state na pipeline
-	depthStencilBuffer.bind();
+	depthStencilBuffer.bind(deviceContext.Get());
 	//configura render target
 	deviceContext->OMSetRenderTargets(1, renderTargetView.GetAddressOf(), depthStencilBuffer.getView());
 }
@@ -108,7 +106,7 @@ void Graphics::fillScreen(float r, float g, float b)
 {
 	const float f[4] = { r, g, b, 1.0f};
 	deviceContext->ClearRenderTargetView(renderTargetView.Get(), f);
-	depthStencilBuffer.clear();
+	depthStencilBuffer.clear(deviceContext.Get());
 }
 
 void Graphics::flip()

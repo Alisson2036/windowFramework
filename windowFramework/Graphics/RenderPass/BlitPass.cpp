@@ -1,6 +1,6 @@
 #include "BlitPass.h"
 
-BlitPass::BlitPass()
+BlitPass::BlitPass(ID3D11Device* device)
 {
 
     // Compile shaders
@@ -42,8 +42,8 @@ BlitPass::BlitPass()
     compiler_vs.compile();
     compiler_ps.compile();
 
-    m_defaultVS.create(compiler_vs.getCompiledBlob());
-    m_defaultPS.create(compiler_ps.getCompiledBlob());
+    m_defaultVS.create(device, compiler_vs.getCompiledBlob());
+    m_defaultPS.create(device, compiler_ps.getCompiledBlob());
 
 }
 
@@ -79,13 +79,14 @@ void BlitPass::execute(ID3D11DeviceContext* context)
     // bind target
     if (m_width!=0 && m_height!=0)
         m_target->bindCustomViewport(
+            context,
             m_x,
             m_y,
             m_width,
             m_height
         );
     else
-        m_target->bind();
+        m_target->bind(context);
 
     ID3D11RenderTargetView* rtv = m_target->getView();
     context->OMSetRenderTargets(
@@ -97,15 +98,15 @@ void BlitPass::execute(ID3D11DeviceContext* context)
 
     // texture bind
     if (m_texture->isInitialized())
-        m_texture->bind();
+        m_texture->bind(context);
 
     // Bind IA
     context->IASetInputLayout(nullptr);
 
     // bind shaders
-    m_defaultVS.bind();
-    if (m_externalPS) m_externalPS->bind();
-    else m_defaultPS.bind();
+    m_defaultVS.bind(context);
+    if (m_externalPS) m_externalPS->bind(context);
+    else m_defaultPS.bind(context);
 
 
     

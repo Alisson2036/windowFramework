@@ -1,6 +1,6 @@
 #include "blendState.h"
 
-void BlendState::create()
+void BlendState::create(ID3D11Device* device)
 {
 	
 	D3D11_BLEND_DESC blendDesc;
@@ -16,13 +16,13 @@ void BlendState::create()
 	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
 
 
-	_throwHr(getDevice()->CreateBlendState(&blendDesc, blendState.GetAddressOf()));
+	_throwHr(device->CreateBlendState(&blendDesc, blendState.GetAddressOf()));
 	initialized = true;
 }
 
-void BlendState::bind()
+void BlendState::bind(ID3D11DeviceContext* context)
 {
 
-	getContext()->OMSetBlendState(blendState.Get(), NULL, 0xffffffff);
+	context->OMSetBlendState(blendState.Get(), NULL, 0xffffffff);
 
 }

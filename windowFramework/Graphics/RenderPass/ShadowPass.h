@@ -10,7 +10,7 @@
 class ShadowMapPass : public IRenderPass
 {
 public:
-	ShadowMapPass();
+	ShadowMapPass(ID3D11Device* device);
 
 	RenderMask::Layer getRenderMaskFilter() override;
 

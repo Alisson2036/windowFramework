@@ -1,6 +1,6 @@
 #include "sampler.h"
 
-void Sampler::create(bool isAntialiased, bool wrap)
+void Sampler::create(ID3D11Device* device, bool isAntialiased, bool wrap)
 {
 	
 	
@@ -31,12 +31,13 @@ void Sampler::create(bool isAntialiased, bool wrap)
 
 
 	_throwHr(
-		getDevice()->CreateSamplerState(&sampDesc, samplerState.GetAddressOf())
+		device->CreateSamplerState(&sampDesc, samplerState.GetAddressOf())
 	);
+	initialized = true;
 }
 
-void Sampler::bind()
+void Sampler::bind(ID3D11DeviceContext* context)
 {
 
-	getContext()->PSSetSamplers(0u, 1u, samplerState.GetAddressOf());
+	context->PSSetSamplers(0u, 1u, samplerState.GetAddressOf());
 }

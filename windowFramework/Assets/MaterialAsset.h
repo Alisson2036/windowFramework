@@ -42,7 +42,7 @@ public:
     ShaderAsset* getShader();
     Texture* getTexture(UINT slot);
 
-    void bindMaterial();
+    void bindMaterial(ID3D11DeviceContext* context);
     
 
 private:

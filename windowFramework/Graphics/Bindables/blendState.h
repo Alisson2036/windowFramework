@@ -8,9 +8,9 @@
 class BlendState : public Bindable
 {
 public:
-	void create();
+	void create(ID3D11Device* device);
 
-	void bind() override;
+	void bind(ID3D11DeviceContext* context) override;
 
 private:
 	

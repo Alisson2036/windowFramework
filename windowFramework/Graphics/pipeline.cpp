@@ -22,27 +22,28 @@ Pipeline::Pipeline(
 	backDSBuffer(_backDSBuffer),
 	backBuffer(_backBuffer),
 	windowResolution(_windowResolution),
-	renderer(context, vbCache)
+	renderer(device, context, vbCache)
 {
-	aliasedSampler.create(true, false);
-	sampler.create(false, false);
+	aliasedSampler.create(device, true, false);
+	sampler.create(device, false, false);
 
 	// Allocates render buckets
 	
 	//cria projection matrix
 	DirectX::XMMATRIX mat[] = { DirectX::XMMatrixIdentity() };//camera->getProjectionMatrix() };
-	cameraConstantBuffer.create(mat);
+	cameraConstantBuffer.create(device, mat);
 	cameraConstantBuffer.setSlot(1);
 	//cria buffer para posicao da camera
 	DirectX::XMVECTOR vec[] = { DirectX::XMVECTOR({0.0f,0.0f,0.0f,0.0f})};
-	cameraPositionBuffer.create(vec);
+	cameraPositionBuffer.create(device, vec);
 	cameraPositionBuffer.setSlot(1);
 	//cria o blendState
-	blendState.create();
+	blendState.create(device);
 
 
 	// Cria o structured buffer para instancias, apenas para teste
 	instancesBuffer.create(
+		device,
 		nullptr,
 		128
 	);
@@ -59,7 +60,7 @@ void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses, RenderBuckets
 
 
 	// bind sampler
-	aliasedSampler.bind();
+	aliasedSampler.bind(context);
 
 
 	// Rendering passes
@@ -95,8 +96,8 @@ void Pipeline::setRenderTarget(renderTarget* target, depthStencil* dtTarget)
 {
 	currentRenderTarget = target;
 
-	if (target)   target->bind();
-	if (dtTarget) dtTarget->bind();
+	if (target)   target->bind(context);
+	if (dtTarget) dtTarget->bind(context);
 
 	ID3D11RenderTargetView* rtv = target ? target->getView() : nullptr;
 	ID3D11DepthStencilView* dsv = dtTarget ? dtTarget->getView() : nullptr;
@@ -114,7 +115,7 @@ void Pipeline::drawToScreen()
 	D3D11_VIEWPORT viewport = { 0.0f, 0.0f, windowResolution.x, windowResolution.y, 0.0f, 1.0f };
 	context->RSSetViewports(1, &viewport);
 	//bind depth stencil state na pipeline
-	backDSBuffer->bind();
+	backDSBuffer->bind(context);
 	//configura render target
 
 	ID3D11RenderTargetView* rtv = backBuffer->getView();
@@ -128,7 +129,7 @@ renderTarget* Pipeline::getBackBuffer()
 
 void Pipeline::fillScreen(float r, float g, float b)
 {
-	backBuffer->fill(r, g, b);
+	backBuffer->fill(context, r, g, b);
 }
 
 void Pipeline::fillScreen(color c)

@@ -3,7 +3,11 @@
 App::App()
 	:
 	eng(1400, 900),
-	timeSinceCreation()
+	timeSinceCreation(),
+	forwardPass(eng.getDevice()),
+	shadowPass(eng.getDevice()),
+	blitTarget(eng.getDevice()),
+	light(eng.getDevice())
 {
 	pipeline = eng.getPipeline();
 	factory = std::make_unique<ComponentFactory>(eng.getRegistry());
@@ -15,17 +19,17 @@ App::App()
 			eng.getScreenSize().x - 200.f, 
 			eng.getScreenSize().y
 		);
-		target.create(resolution3d);
-		targetDS.create(resolution3d);
-		target.clear();
-		targetDS.clear();
+		target.create(eng.getDevice(), resolution3d);
+		targetDS.create(eng.getDevice(), resolution3d);
+		target.clear(eng.getDeviceContext());
+		targetDS.clear(eng.getDeviceContext());
 	}
 
 
 	//assetManager.CreateAsset<IAsset>("TextureAsset", "Textures\\a.png");
 
 	//criacao do shadowmap
-	shadowMap.create(vec2(1200, 1200));
+	shadowMap.create(eng.getDevice(), vec2(1200, 1200));
 
 
 	//coloca luz na pipeline
@@ -37,7 +41,7 @@ App::App()
 	//-----Asset Loading------
 
 	{
-		AssetLoader	loader(&assetManager, factory.get());
+		AssetLoader	loader(eng.getDevice(), eng.getDeviceContext(), &assetManager, factory.get());
 		loader.loadFromXML("Scene\\scene.xml");
 		assetManager.LoadAll();
 	}
@@ -83,8 +87,8 @@ App::App()
 			vec2(100, 100),
 			color(255u, 255u, 255u, 255u)
 		);
-		solidWhiteTex.create(solidWhite);
-		auto* texw = assetManager.CreateAsset<TextureAsset>("solidWhiteTex", std::move(solidWhite));
+		solidWhiteTex.create(eng.getDevice(), solidWhite);
+		auto* texw = assetManager.CreateAsset<TextureAsset>("solidWhiteTex", eng.getDevice(), eng.getDeviceContext(), std::move(solidWhite));
 		texw->Load();
 		auto* mat = assetManager.CreateAsset<MaterialAsset>("solidWhite", ecsShader, texw);
 		mat->addTexture(shadowMap.getTexture(), 2);
@@ -195,8 +199,8 @@ App::App()
 
 	{
 		timerStruct a = {};
-		timerBuffer.create(a);
-		timerVertexBuffer.create(a);
+		timerBuffer.create(eng.getDevice(), a);
+		timerVertexBuffer.create(eng.getDevice(), a);
 	}
 
 
@@ -350,18 +354,18 @@ void App::logic()
 
 
 	//muda posicao da luz 
-	light.updatePos({ 2.0f + 3, a, 0.0f });
+	light.updatePos(eng.getDeviceContext(), { 2.0f + 3, a, 0.0f });
 	//cubeLight.set({ 2.0f + 3,a,0.0f }, {0.f,0.f,0.f});
 	eng.getRegistry()->getComponent<SpatialData>(cubeLight)->set(vec3(2.0f + 3, a, 0.0f), vec3());
 
 	//atualiza timer buffers para a agua
 	float time = timeSinceCreation.getPassedSeconds();
-	timerBuffer.update(timerStruct{ time, 0.f });
+	timerBuffer.update(eng.getDeviceContext(), timerStruct{ time, 0.f });
 	timerBuffer.setSlot(2);
-	timerBuffer.bind();
-	timerVertexBuffer.update(timerStruct{ time, 0.f });
+	timerBuffer.bind(eng.getDeviceContext());
+	timerVertexBuffer.update(eng.getDeviceContext(), timerStruct{ time, 0.f });
 	timerVertexBuffer.setSlot(3);
-	timerVertexBuffer.bind();
+	timerVertexBuffer.bind(eng.getDeviceContext());
 
 }
 
@@ -417,11 +421,11 @@ void App::draw()
 
 	//preenche a tela
 	eng.getPipeline()->fillScreen(0.2f, 0.6f, 0.9f);
-	target.fill(0.2f, 0.6f, 0.9f);
-	targetDS.clear();
+	target.fill(eng.getDeviceContext(), 0.2f, 0.6f, 0.9f);
+	targetDS.clear(eng.getDeviceContext());
 
 	//depth render pass
-	shadowMap.clear();
+	shadowMap.clear(eng.getDeviceContext());
 	pipeline->setRenderTarget(nullptr, &shadowMap);
 
 	// ECS draw

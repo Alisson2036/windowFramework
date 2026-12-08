@@ -1,8 +1,10 @@
 #include "AssetLoader.h"
 
-AssetLoader::AssetLoader(AssetManager* assetManager, ComponentFactory* factory)
+AssetLoader::AssetLoader(ID3D11Device* device, ID3D11DeviceContext* context, AssetManager* assetManager, ComponentFactory* factory)
 	:
-    m_factory(factory),
+	m_device(device),
+	m_context(context),
+	m_factory(factory),
 	m_assetManager(assetManager)
 {}
 
@@ -39,7 +41,7 @@ bool AssetLoader::loadFromXML(const std::string & filepath)
         std::string path = texNode.attribute("path").as_string();
         bool hasMipMap = texNode.attribute("mipmap").as_bool(true);
 
-        m_assetManager->CreateAsset<TextureAsset>(name, path, hasMipMap);
+        m_assetManager->CreateAsset<TextureAsset>(name, m_device, m_context, path, hasMipMap);
     }
 
     // LOAD SHADERS
@@ -50,7 +52,7 @@ bool AssetLoader::loadFromXML(const std::string & filepath)
         std::string ps = shaderNode.attribute("ps").as_string();
         std::string pscso = shaderNode.attribute("pscso").as_string();
 
-        m_assetManager->CreateAsset<ShaderAsset>(name, vs, vscso, ps, pscso);
+        m_assetManager->CreateAsset<ShaderAsset>(name, m_device, vs, vscso, ps, pscso);
     }
 
     // LOAD MATERIALS

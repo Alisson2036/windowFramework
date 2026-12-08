@@ -85,19 +85,19 @@ Texture* MaterialAsset::getTexture(UINT slot)
 	return i == textureOnly.end() ? nullptr : i._Ptr->second;
 }
 
-void MaterialAsset::bindMaterial()
+void MaterialAsset::bindMaterial(ID3D11DeviceContext* context)
 {
-	shader->getShader()->bind();
+	shader->getShader()->bind(context);
 
 	for (auto& i : textureAssets)
 	{
 		auto* t = i.second->getTexture();
 		t->setSlot(i.first);
-		t->bind();
+		t->bind(context);
 	}
 	for (auto& i : textureOnly)
 	{
 		i.second->setSlot(i.first);
-		i.second->bind();
+		i.second->bind(context);
 	}
 }

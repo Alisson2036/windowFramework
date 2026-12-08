@@ -1,5 +1,9 @@
 #include "VertexBufferCache.h"
 
+VertexBufferCache::VertexBufferCache(ID3D11Device* device)
+    : m_device(device)
+{}
+
 VertexBufferCache::Buffer* VertexBufferCache::addBuffer(MeshAsset* mesh, ShaderAsset* shader)
 {
     std::pair pair(mesh, shader);
@@ -12,14 +16,14 @@ VertexBufferCache::Buffer* VertexBufferCache::addBuffer(MeshAsset* mesh, ShaderA
     inputBuffer db;
     db.create(shader->getShader()->inputParams);
     mesh->getData(&db);
-    db.createVertexBuffer(cacheMap[pair].vBuffer);
+    db.createVertexBuffer(m_device, cacheMap[pair].vBuffer);
     cacheMap[pair].vCount = db.getElementCount();
 
     // Creates index buffer
     auto& ind = mesh->getIndices();
     if (ind.size() > 0u)
     {
-        cacheMap[pair].iBuffer.create(ind.data(), ind.size());
+        cacheMap[pair].iBuffer.create(m_device, ind.data(), ind.size());
         cacheMap[pair].vCount = ind.size();
     }
     // Returns buffer

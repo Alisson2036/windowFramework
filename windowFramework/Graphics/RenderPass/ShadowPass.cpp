@@ -1,16 +1,16 @@
 #include "ShadowPass.h"
 
-ShadowMapPass::ShadowMapPass()
+ShadowMapPass::ShadowMapPass(ID3D11Device* device)
 {
 
 	//cria projection matrix
 	DirectX::XMMATRIX mat[] = { DirectX::XMMatrixIdentity() };//camera->getProjectionMatrix() };
-	cameraConstantBuffer.create(mat);
+	cameraConstantBuffer.create(device, mat);
 	cameraConstantBuffer.setSlot(1);
 
 	//cria buffer para posicao da camera
 	DirectX::XMVECTOR vec[] = { DirectX::XMVECTOR({0.0f,0.0f,0.0f,0.0f}) };
-	cameraPositionBuffer.create(vec);
+	cameraPositionBuffer.create(device, vec);
 	cameraPositionBuffer.setSlot(1);
 }
 
@@ -34,7 +34,7 @@ void ShadowMapPass::bind(ID3D11DeviceContext* context)
 
 	//luzes..caso existirem
 	if (m_light)
-		m_light->bind(0, 2);
+		m_light->bind(context, 0, 2);
 	else
 		_throwMsg("Trying to render shadowmap without a light source.");
 
@@ -43,20 +43,20 @@ void ShadowMapPass::bind(ID3D11DeviceContext* context)
 	if (camera)
 	{
 		DirectX::XMMATRIX a = camera->getMatrix();
-		cameraConstantBuffer.update(a);
+		cameraConstantBuffer.update(context, a);
 		DirectX::XMVECTOR b[] = { camera->getPositionVector() };
-		cameraPositionBuffer.update(b);
+		cameraPositionBuffer.update(context, b);
 	}
 	else
 		_throwMsg("Camera does not exist in the pipeline.");
 	//bind projection matrix
-	cameraConstantBuffer.bind();
+	cameraConstantBuffer.bind(context);
 	//bind camera position
-	cameraPositionBuffer.bind();
+	cameraPositionBuffer.bind(context);
 
 
 	// Bind target
-	if (targetDS) targetDS->bind();
+	if (targetDS) targetDS->bind(context);
 	else _throwMsg("Target is not provided for shadowmap rendering.");
 
 	ID3D11DepthStencilView* dsv = targetDS->getView();

@@ -13,7 +13,7 @@
 class BlitPass : public IRenderPass
 {
 public:
-	BlitPass();
+	BlitPass(ID3D11Device* device);
 
 	RenderMask::Layer getRenderMaskFilter() override;
 

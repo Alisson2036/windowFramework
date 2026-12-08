@@ -9,14 +9,14 @@
 class Light
 {
 public:
-	Light();
+	Light(ID3D11Device* device);
 
-	void updatePos(vec3 Position);
+	void updatePos(ID3D11DeviceContext* context, vec3 Position);
 	void setShadowMapProjectionCam(Camera* _cam);
 
 	Camera* getCamera();
 
-	void bind(int pixelBufferSlote, int vertexBufferSlot);
+	void bind(ID3D11DeviceContext* context, int pixelBufferSlote, int vertexBufferSlot);
 
 private:
 
