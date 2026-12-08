@@ -12,7 +12,7 @@ App::App()
 	{
 		//resolucao com -200 no x por causa do painel
 		resolution3d = vec2(
-			eng.getScreenSize().x - 200.0f, 
+			eng.getScreenSize().x - 200.f, 
 			eng.getScreenSize().y
 		);
 		target.create(resolution3d);
@@ -213,15 +213,6 @@ App::App()
 	//carrega a fonte
 	fonte = new Image::font(L"Times New Roman", 40.0f);
 
-	//inicializa as sprites para desenho(hud e target)
-	{
-		vec2 pos(-1.f, -1.0f);
-
-		const float xFactor = ((eng.getScreenSize().x - 200.0f) / eng.getScreenSize().x);
-		vec2 size(xFactor*2.f, 2.0f);
-		//targetSprite.create(target.getTexture(), pos, size);
-	}
-
 
 	//Define gravidade
 	phyDomain.setGravity(vec3(0.0f, -10.0f, -0.0f));
@@ -240,6 +231,12 @@ App::App()
 		// Blit pass
 		blitTarget.setTexture(target.getTexture());
 		blitTarget.setTarget(pipeline->getBackBuffer());
+		blitTarget.setViewport(
+			0,
+			0,
+			eng.getScreenSize().x - 200.f,
+			eng.getScreenSize().y
+		);
 	}
 
 	

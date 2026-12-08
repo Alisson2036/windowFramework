@@ -62,6 +62,14 @@ void BlitPass::setTarget(renderTarget* rt)
     m_target = rt;
 }
 
+void BlitPass::setViewport(UINT x, UINT y, UINT width, UINT height)
+{
+    m_x = x;
+    m_y = y;
+    m_width = width;
+    m_height = height;
+}
+
 void BlitPass::bind(ID3D11DeviceContext* context)
 {
 }
@@ -69,7 +77,15 @@ void BlitPass::bind(ID3D11DeviceContext* context)
 void BlitPass::execute(ID3D11DeviceContext* context)
 {
     // bind target
-    m_target->bind();
+    if (m_width!=0 && m_height!=0)
+        m_target->bindCustomViewport(
+            m_x,
+            m_y,
+            m_width,
+            m_height
+        );
+    else
+        m_target->bind();
 
     ID3D11RenderTargetView* rtv = m_target->getView();
     context->OMSetRenderTargets(

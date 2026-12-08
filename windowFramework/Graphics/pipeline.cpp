@@ -64,7 +64,7 @@ void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses)
 	timer.reset();
 
 	// bind sampler
-	sampler.bind();
+	aliasedSampler.bind();
 
 	// Vertex buffer hash functor
 	VertexBufferCacheHash vbHash;

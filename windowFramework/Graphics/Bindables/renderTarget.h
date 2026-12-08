@@ -25,6 +25,7 @@ public:
 
 	ID3D11RenderTargetView* getView();
 	void bind() override;
+	void bindCustomViewport(UINT x, UINT y, UINT width, UINT height);
 
 private:
 	void create_internal(D3D11_TEXTURE2D_DESC texDesc, Microsoft::WRL::ComPtr<ID3D11Texture2D>& pTexture);

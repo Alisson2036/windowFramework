@@ -50,6 +50,19 @@ void renderTarget::bind()
 
 }
 
+void renderTarget::bindCustomViewport(UINT x, UINT y, UINT width, UINT height)
+{
+	D3D11_VIEWPORT viewport = { 
+		x,
+		y,
+		width,
+		height,
+		0.0f, 
+		1.0f 
+	};
+	getContext()->RSSetViewports(1, &viewport);
+}
+
 void renderTarget::create_internal(D3D11_TEXTURE2D_DESC texDesc, Microsoft::WRL::ComPtr<ID3D11Texture2D>& pTexture)
 {
 
