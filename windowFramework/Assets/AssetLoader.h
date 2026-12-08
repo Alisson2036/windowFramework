@@ -2,7 +2,7 @@
 #include <iostream>
 #include <string>
 #include "AssetManager.h"
-#include "../ECS/ComponentFactory.h"
+#include "../Scene/ComponentFactory.h"
 #include "../thirdparty/pugixml/pugixml.hpp"
 #include "../Core/exception.h"
 

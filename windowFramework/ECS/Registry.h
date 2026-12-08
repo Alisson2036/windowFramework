@@ -50,6 +50,19 @@ private:
 	size_t m_mainComponentIdx = 0;
 
 	// Iteration loop
+	template<size_t LeadIdx, size_t Idx>
+	auto& getComponentFor(size_t i, Entity entity)
+	{
+		if constexpr (Idx == LeadIdx)
+			return *std::get<Idx>(pArrays)->getByIndex(i);
+		else
+			return *std::get<Idx>(pArrays)->get(entity);
+	}
+	template<size_t LeadIdx, typename Func, size_t... Is>
+	void invokeFunc(Func& func, size_t i, Entity entity, std::index_sequence<Is...>)
+	{
+		func(entity, getComponentFor<LeadIdx, Is>(i, entity)...);
+	}
 	template<size_t LeadIdx, typename Func>
 	void iterate_with_lead(Func& func)
 	{
@@ -63,7 +76,7 @@ private:
 
 			if (checkIndex<LeadIdx>(entity))
 			{
-				func(entity, *(std::get<ComponentArray<Components>*>(pArrays)->get(entity))...);
+				invokeFunc<LeadIdx>(func, i, entity, std::make_index_sequence<sizeof...(Components)>{});
 			}
 		}
 	}
@@ -100,14 +113,14 @@ public:
 	template<typename Component>
 	void addComponent(Entity entity, Component comp)
 	{
-		std::type_index type = typeid(Component);
-
-		// Component type is not known, create array
-		if (components.find(type) == components.end())
-			components[type] = std::make_unique<ComponentArray<Component>>();
-
-		ComponentArray<Component>* arr = static_cast<ComponentArray<Component>*>(components[type].get());
-		arr->insert(entity, comp);
+		auto* arr = getOrCreateComponentArray<Component>();
+		arr->insert(entity, std::move(comp));
+	}
+	template<typename Component, typename... Args>
+	Component& emplaceComponent(Entity entity, Args&&... args)
+	{
+		auto* arr = getOrCreateComponentArray<Component>();
+		return arr->emplace(entity, std::forward<Args>(args)...);
 	}
 	template<typename Component>
 	void removeComponent(Entity entity)
@@ -155,8 +168,17 @@ private:
 		auto res = components.find(type);
 		if (res == components.end())
 			return nullptr;
-		//return res->second().get();
 		return static_cast<ComponentArray<Component>*>(res->second.get());
+	}
+	template<typename Component>
+	ComponentArray<Component>* getOrCreateComponentArray() {
+		std::type_index type = typeid(Component);
+
+		// Component type is not known, create array
+		if (components.find(type) == components.end())
+			components[type] = std::make_unique<ComponentArray<Component>>();
+
+		return static_cast<ComponentArray<Component>*>(components[type].get());
 	}
 private:
 

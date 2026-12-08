@@ -28,7 +28,7 @@
 #include "Graphics\RenderPass\BlitPass.h"
 
 #include "ECS\Registry.h"
-#include "ECS\ComponentFactory.h"
+#include "Scene\ComponentFactory.h"
 
 
 struct timerStruct {

@@ -22,28 +22,46 @@ public:
     {}
     void insert(Entity entity, Component component) 
     {
-        if (!containsEntity(entity)) {
-            m_entityToIndex[entity] = m_components.size();
-            m_indexToEntity.push_back(entity);
-            m_components.push_back(component);
+        if (containsEntity(entity)) return;
+
+        m_entityToIndex[entity] = m_components.size();
+        m_indexToEntity.push_back(entity);
+        m_components.push_back(std::move(component));
+    }
+    template<typename... Args>
+    Component& emplace(Entity entity, Args&&... args)
+    {
+        if (auto* existing = get(entity)) {
+            *existing = Component(std::forward<Args>(args)...);
+            return *existing;
         }
+        m_entityToIndex[entity] = m_components.size();
+        m_indexToEntity.push_back(entity);
+        return m_components.emplace_back(std::forward<Args>(args)...);
     }
     void remove(Entity entity) override 
     {
+        if (!containsEntity(entity)) return;
+
         // Swap and pop
         size_t index = m_entityToIndex[entity];
         size_t lastIndex = m_components.size() - 1;
-        Entity lastEntity = m_indexToEntity[lastIndex];
-        m_components[index] = m_components[lastIndex];
-		m_indexToEntity[index] = lastEntity;
-        m_entityToIndex[lastEntity] = index;
+        if(index != lastIndex)
+        {
+            Entity lastEntity = m_indexToEntity[lastIndex];
+            m_components[index] = std::move(m_components[lastIndex]);
+            m_indexToEntity[index] = lastEntity;
+            m_entityToIndex[lastEntity] = index;
+        }
         m_components.pop_back();
         m_indexToEntity.pop_back();
         m_entityToIndex[entity] = (std::numeric_limits<size_t>::max)();
     }
     Component* get(Entity entity) {
-        // MELHORAR ISSO AQUI
-        return &m_components[m_entityToIndex[entity]];
+        auto* index = m_entityToIndex.get(entity);
+        if (!index || *index==(std::numeric_limits<size_t>::max)()) 
+            return nullptr;
+        return &m_components[*index];
     }
     Component* getByIndex(size_t index)
     {

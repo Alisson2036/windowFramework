@@ -20,7 +20,7 @@ void Renderer::execute(IRenderPass& pass)
 	const size_t capacity = m_instancesBuffer[0].getArraySize();
 	if (capacity == 0 || m_objectBuffer.empty()) return; // Early exit
 
-	std::vector<DirectX::XMMATRIX> tempInstBuffer;
+	tempInstBuffer.clear();
 	tempInstBuffer.reserve(capacity);
 
 	// Batching

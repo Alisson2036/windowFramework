@@ -11,8 +11,6 @@
 #include "Bindables\vertexConstantBuffer.h"
 #include "Bindables\texture.h"
 #include "Bindables\sampler.h"
-#include "..\ECS\Registry.h"
-#include "..\ECS\Components\Object.h"
 #include "Caching\VertexBufferCache.h"
 #include "Shader\shaderDesc.h"
 #include "Renderer.h"
@@ -27,9 +25,6 @@
 #include "..\Math\vec2.h"
 #include "RenderPass\IRenderPass.h"
 
-// Temporario
-#include "Bindables\structuredBuffer.h"
-
 
 class Pipeline
 {
@@ -38,14 +33,13 @@ public:
 		ID3D11Device* _device,
 		ID3D11DeviceContext* _context,
 		renderTarget* _backBuffer,
-		Registry* _registry,
 		VertexBufferCache* _vbCache,
 		depthStencil* _backDSBuffer,
 		vec2 _windowResolution
 	);
 
 
-	void drawScene(std::vector<IRenderPass*>&& renderPasses);
+	void drawScene(std::vector<IRenderPass*>&& renderPasses, RenderBuckets& renderBuckets);
 
 	// Render passes
 
@@ -63,7 +57,6 @@ public:
 	void fillScreen(color c);
 
 	vec2 getWindowResolution() const;
-	Registry* getRegistry() const;
 
 private:
 
@@ -77,8 +70,6 @@ private:
 	renderTarget* backBuffer;
 	depthStencil* backDSBuffer;
 
-	// Render passes
-	std::vector<std::vector<Renderer::RenderObject>> renderBuckets;
 	
 
 	// Samplers
@@ -91,7 +82,6 @@ private:
 
 
 	// RCS vars
-	Registry* registry;
 	StructuredBuffer<DirectX::XMMATRIX> instancesBuffer;
 	
 	// Caching
@@ -99,6 +89,7 @@ private:
 
 	// Renderer
 	Renderer renderer;
+
 
 	BlendState blendState;
 	Camera* camera;

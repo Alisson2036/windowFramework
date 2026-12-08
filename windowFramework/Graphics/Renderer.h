@@ -8,6 +8,8 @@
 #include "..\Math\SpatialData.h"
 #include "Bindables\structuredBuffer.h"
 
+
+
 class Renderer
 {
 public:
@@ -50,5 +52,10 @@ private:
 	VertexBufferCache* m_vbCache;
 	VertexBufferCacheHash m_vbHash;
 
+	std::vector<DirectX::XMMATRIX> tempInstBuffer;
+
 	std::vector<StructuredBuffer<DirectX::XMMATRIX>> m_instancesBuffer;
 };
+
+
+using RenderBuckets = std::vector<std::vector<Renderer::RenderObject>>;
