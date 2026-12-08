@@ -46,17 +46,18 @@ void Shader::initializeInputInfo()
 
 	//checando os semantic names do vertex shader e criando o input layout correto
 	//e o array inputParams para ser usado pelo inputBuffer
-	for (std::string& semantic : sd.inputParams)
+
+	try
 	{
-		format current = layouts.at(semantic);
-
-		if (current.perVertex)
-			inputParams.push_back({ semantic, current.size });
-		else
-			hasInstancedData = true;
-
-		try
+		for (std::string& semantic : sd.inputParams)
 		{
+			format current = layouts.at(semantic);
+
+			if (current.perVertex)
+				inputParams.push_back({ semantic, current.size });
+			else
+				hasInstancedData = true;
+
 			desc.push_back({
 				semantic.c_str(),
 				0,
@@ -65,14 +66,12 @@ void Shader::initializeInputInfo()
 				current.perVertex ? D3D11_APPEND_ALIGNED_ELEMENT : 0u,
 				current.perVertex ? D3D11_INPUT_PER_VERTEX_DATA : D3D11_INPUT_PER_INSTANCE_DATA,
 				current.perVertex ? 0u : 1u
-				});
+			});
 		}
-		catch (...)
-		{
-			_throwMsg("Shader input semantic name doesn't match any input type");
-		}
+	} catch (...)
+	{
+		_throwMsg("Shader input semantic name doesn't match any input type");
 	}
-
 
 
 	//CRIA INPUT LAYOUT

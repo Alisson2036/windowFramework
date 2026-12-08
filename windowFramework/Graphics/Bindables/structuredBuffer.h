@@ -78,12 +78,6 @@ public:
 
 	void bind() override
 	{
-		static StructuredBuffer* last = nullptr;
-		if (last != this)
-		{
-			last = this;
-			getContext()->VSSetShaderResources(bufferSlot, 1, bufferView.GetAddressOf());
-		}
 	
 		getContext()->VSSetShaderResources(bufferSlot, 1, bufferView.GetAddressOf());
 	}

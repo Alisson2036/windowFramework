@@ -37,10 +37,6 @@ void Sampler::create(bool isAntialiased, bool wrap)
 
 void Sampler::bind()
 {
-	static Sampler* last = nullptr;
-	if (last != this)
-	{
-		last = this;
-		getContext()->PSSetSamplers(0u, 1u, samplerState.GetAddressOf());
-	}
+
+	getContext()->PSSetSamplers(0u, 1u, samplerState.GetAddressOf());
 }

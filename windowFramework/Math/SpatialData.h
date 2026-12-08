@@ -8,6 +8,7 @@ public:
 	SpatialData();
 	SpatialData(vec3 Position);
 	SpatialData(vec3 Position, vec3 Angle);
+	SpatialData(vec3 Position, vec3 Angle, vec3 Scale);
 
 	void set(vec3 Position, vec3 Angle);
 	

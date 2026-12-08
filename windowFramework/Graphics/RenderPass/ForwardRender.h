@@ -12,12 +12,15 @@ class ForwardRenderPass : public IRenderPass
 public:
 	ForwardRenderPass();
 
-	RenderPassMask getRenderMaskFilter() override;
+	RenderMask::Layer getRenderMaskFilter() override;
+	
+	bool hasGeometry() override { return true; }
 
 	void setTargets(renderTarget* rt, depthStencil* ds);
 	void setLight(Light* light);
 	void setCamera(Camera* camera);
 
+	void execute(ID3D11DeviceContext* context) override {};
 	void bind(ID3D11DeviceContext* context) override;
 
 private:

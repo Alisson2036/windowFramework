@@ -25,7 +25,7 @@ Pipeline::Pipeline(
 	backBuffer(_backBuffer),
 	windowResolution(_windowResolution),
 	renderer(context, vbCache),
-	renderBuckets(sizeof(RenderPassMask)*8u)
+	renderBuckets(sizeof(RenderMask::Layer)*8u)
 {
 	aliasedSampler.create(true, false);
 	sampler.create(false, false);
@@ -55,62 +55,6 @@ Pipeline::Pipeline(
 
 
 
-void Pipeline::drawObject(Object& obj)
-{
-	if (camera)
-	{
-		DirectX::XMMATRIX a = camera->getMatrix();
-		cameraConstantBuffer.update({ a });
-		DirectX::XMVECTOR b[] = { camera->getPositionVector() };
-		cameraPositionBuffer.update(b);
-	}
-	else
-		_throwMsg("Camera does not exist in the pipeline.");
-	//bind projection matrix
-	cameraConstantBuffer.bind();
-	//bind camera position
-	cameraPositionBuffer.bind();
-
-	//faz o bind dos shaders
-	obj.pShader->bind();
-
-	//faz o bind do vertex buffer e constant vertex buffer
-	obj.getConstantVertexBuffer()->bind();
-	obj.vb.bind();
-	if (obj.vbInstance.isInitialized())
-		obj.vbInstance.bind();
-	
-
-	//texturas
-	for (auto current : obj.textures)
-	{
-		aliasedSampler.bind();
-		current.second->setSlot(current.first);
-		current.second->bind();
-	}
-
-	//coloca o blendState
-	blendState.bind();
-
-
-	//luzes..caso existirem
-	if (light)
-		light->bind(0, 2);
-	
-	if (obj.ib.isInitialized())
-	{
-		obj.ib.bind();
-		if (obj.instanceCount)
-			context->DrawIndexedInstanced((UINT)obj.indexes.size(), obj.instanceCount, 0u, 0u, 0u);
-		else
-			context->DrawIndexed((UINT)obj.indexes.size(), 0u, 0u);
-	}
-	else
-		if (obj.instanceCount)
-			context->DrawInstanced((UINT)obj.getVertexCount(), obj.instanceCount, 0u, 0u);
-		else
-			context->Draw((UINT)obj.getVertexCount(), 0);
-}
 
 void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses)
 {
@@ -118,6 +62,9 @@ void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses)
 
 	Timer timer;
 	timer.reset();
+
+	// bind sampler
+	aliasedSampler.bind();
 
 	// Vertex buffer hash functor
 	VertexBufferCacheHash vbHash;
@@ -154,14 +101,6 @@ void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses)
 		
 	}*/
 
-
-	ImGui::TextUnformatted("Objects count:");
-	ImGui::Text("  %d", nObjs);
-
-	ImGui::TextUnformatted("Bucketing (ms):");
-	ImGui::Text("  %.6f", timer.getPassedSeconds() * 1000.0f);
-	timer.reset();
-
 	// Array sorting
 	for(size_t i = 0; i < renderBuckets.size(); i++)
 	{
@@ -174,27 +113,22 @@ void Pipeline::drawScene(std::vector<IRenderPass*>&& renderPasses)
 		);
 	}
 
-	ImGui::TextUnformatted("Sorting (ms):");
-	ImGui::Text("  %.6f", timer.getPassedSeconds() * 1000.0f);
-	timer.reset();
 
 	// Rendering passes
 	for (auto pass : renderPasses)
 	{
+		// Render pass bind
+		pass->bind(context);
 
+		if (pass->hasGeometry())
+		{
+			uint32_t mask = pass->getRenderMaskFilter();
+			size_t bucketIndex = std::countr_zero(mask);
+			renderer.setObjects(renderBuckets[bucketIndex]);
+			renderer.execute(*pass);
+		}
 
-		uint32_t mask = pass->getRenderMaskFilter();
-		size_t bucketIndex = std::countr_zero(mask);
-		renderer.setObjects(renderBuckets[bucketIndex]);
-		renderer.execute(*pass);
-
-		if (pass->getRenderMaskFilter() == RenderPassMask::ShadowMap)
-			ImGui::TextUnformatted("Shadow pass (ms):");
-		if(pass->getRenderMaskFilter() == RenderPassMask::Opaque)
-			ImGui::TextUnformatted("Render pass (ms):");
-		ImGui::Text("  %.6f", timer.getPassedSeconds() * 1000.0f);
-		timer.reset();
-
+		pass->execute(context);
 	}
 
 }
@@ -237,6 +171,11 @@ void Pipeline::drawToScreen()
 
 	ID3D11RenderTargetView* rtv = backBuffer->getView();
 	context->OMSetRenderTargets(1, &rtv, backDSBuffer->getView());
+}
+
+renderTarget* Pipeline::getBackBuffer()
+{
+	return backBuffer;
 }
 
 void Pipeline::fillScreen(float r, float g, float b)

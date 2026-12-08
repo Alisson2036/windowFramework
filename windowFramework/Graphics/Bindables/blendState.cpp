@@ -22,12 +22,7 @@ void BlendState::create()
 
 void BlendState::bind()
 {
-	static BlendState* last = nullptr;
 
-	if (last != this)
-	{
-		last = this;
-		//getContext()->IASetVertexBuffers(0, 1, vertexBuffer.GetAddressOf(), &stride, &offset);
-		getContext()->OMSetBlendState(blendState.Get(), NULL, 0xffffffff);
-	}
+	getContext()->OMSetBlendState(blendState.Get(), NULL, 0xffffffff);
+
 }

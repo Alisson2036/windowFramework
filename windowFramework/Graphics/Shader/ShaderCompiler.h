@@ -14,7 +14,8 @@ public:
 		PixelShader,
 		VertexShader
 	};
-	ShaderCompiler(const std::filesystem::path& file, const ShaderType& type);
+	static ShaderCompiler fromSource(std::string_view shaderCode, ShaderType type);
+	static ShaderCompiler fromFile(const std::filesystem::path& file, ShaderType type);
 
 	void compile();
 	void saveToFile(const std::filesystem::path& file);
@@ -24,9 +25,13 @@ public:
 
 private:
 
-	std::filesystem::path filePath; // Caminho do arquivo
+	// Filepath
+	std::filesystem::path m_filePath;
+
+	// Shader code
+	std::string_view m_shaderCode;
+
 	Microsoft::WRL::ComPtr<ID3DBlob> shaderBlob = nullptr;
-	ShaderType shaderType;
-	UINT size;
+	ShaderType m_shaderType;
 
 };

@@ -44,10 +44,5 @@ void VertexBuffer::update(const void* data)
 
 void VertexBuffer::bind()
 {
-	static VertexBuffer* last = nullptr;
-	if (last != this)
-	{
-		last = this;
-		getContext()->IASetVertexBuffers(slot, 1, vertexBuffer.GetAddressOf(), &stride, &offset);
-	}
+	getContext()->IASetVertexBuffers(slot, 1, vertexBuffer.GetAddressOf(), &stride, &offset);
 }

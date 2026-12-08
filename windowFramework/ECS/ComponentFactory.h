@@ -21,7 +21,8 @@ public:
 	Entity createObject(
 		MaterialAsset* materialAsset,
 		MeshAsset* meshAsset,
-		SpatialData initialPos
+		SpatialData initialPos,
+		RenderMask mask = RenderMask{}
 	);
 
 

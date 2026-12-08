@@ -44,6 +44,7 @@
 
 		<Materials>
 			<Material name="ecsMat" shader="ecsShader" texture="Bricks" />
+			<Material name="waterMat" shader="waterShader"/>
 			<Material name="brickMat" shader="normalShader" texture="Bricks" normalMap="BricksNormal" />
 			<Material name="coloredMat" shader="colorBlendShader" />
 		</Materials>

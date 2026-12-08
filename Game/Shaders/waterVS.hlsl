@@ -5,6 +5,7 @@
 
 struct VS_Input
 {
+    unsigned int instance : SV_InstanceID;
     float3 pos : Position;
     float2 tex : TexCoord;
     float3 normals : Normals;
@@ -19,10 +20,9 @@ struct VS_Output
 };
 
 
-cbuffer buff : register(b0)
-{
-    matrix mat;
-};
+
+StructuredBuffer<matrix> instanceMat : register(t0);
+
 cbuffer projectionMatrix : register(b1)
 {
     matrix projectionMat;
@@ -140,6 +140,7 @@ void CalculateOceanSurface(
 VS_Output main(VS_Input input)
 {
     VS_Output output;
+    matrix mat = instanceMat[input.instance];
 
     GerstnerWave waves[nWaves] =
     {

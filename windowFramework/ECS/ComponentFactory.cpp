@@ -5,7 +5,7 @@ ComponentFactory::ComponentFactory(Registry* registry)
 	reg = registry;
 }
 
-Entity ComponentFactory::createObject(MaterialAsset* materialAsset, MeshAsset* meshAsset, SpatialData initialPos)
+Entity ComponentFactory::createObject(MaterialAsset* materialAsset, MeshAsset* meshAsset, SpatialData initialPos, RenderMask mask)
 {
 
 	// Creates entity
@@ -21,6 +21,7 @@ Entity ComponentFactory::createObject(MaterialAsset* materialAsset, MeshAsset* m
 	mesh.mesh = meshAsset;
 	mesh.material = materialAsset;
 	mesh.sortKey = vbHash({ materialAsset, meshAsset });
+	mesh.renderMask = mask;
 
 	reg->addComponent(ent, mesh);
 

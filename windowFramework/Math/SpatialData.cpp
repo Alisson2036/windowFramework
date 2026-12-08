@@ -47,6 +47,21 @@ SpatialData::SpatialData(vec3 Position, vec3 Angle)
 	scale.z = 1.0f;
 }
 
+SpatialData::SpatialData(vec3 Position, vec3 Angle, vec3 Scale)
+{
+	position.x = Position.x;
+	position.y = Position.y;
+	position.z = Position.z;
+
+	angle.x = Angle.x;
+	angle.y = Angle.y;
+	angle.z = Angle.z;
+
+	scale.x = Scale.x;
+	scale.y = Scale.y;
+	scale.z = Scale.z;
+}
+
 
 void SpatialData::set(vec3 Position, vec3 Angle)
 {

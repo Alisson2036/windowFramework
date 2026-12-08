@@ -14,9 +14,9 @@ ShadowMapPass::ShadowMapPass()
 	cameraPositionBuffer.setSlot(1);
 }
 
-RenderPassMask ShadowMapPass::getRenderMaskFilter()
+RenderMask::Layer ShadowMapPass::getRenderMaskFilter()
 {
-	return RenderPassMask::ShadowMap;
+	return RenderMask::Layer::Shadow;
 }
 
 void ShadowMapPass::setTarget(depthStencil* ds)
@@ -31,6 +31,13 @@ void ShadowMapPass::setLight(Light* light)
 
 void ShadowMapPass::bind(ID3D11DeviceContext* context)
 {
+
+	//luzes..caso existirem
+	if (m_light)
+		m_light->bind(0, 2);
+	else
+		_throwMsg("Trying to render shadowmap without a light source.");
+
 	Camera* camera = m_light->getCamera();
 	// Preparacao camera buffers
 	if (camera)
@@ -47,9 +54,6 @@ void ShadowMapPass::bind(ID3D11DeviceContext* context)
 	//bind camera position
 	cameraPositionBuffer.bind();
 
-	//luzes..caso existirem
-	if (m_light)
-		m_light->bind(0, 2);
 
 	// Bind target
 	if (targetDS) targetDS->bind();

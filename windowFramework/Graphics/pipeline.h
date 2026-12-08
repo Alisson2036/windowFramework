@@ -15,12 +15,10 @@
 #include "..\ECS\Components\Object.h"
 #include "Caching\VertexBufferCache.h"
 #include "Shader\shaderDesc.h"
-#include "object.h"
 #include "Renderer.h"
 #include "Bindables\renderTarget.h"
 #include "Bindables\depthStencil.h"
 #include "RenderPass\RenderPassMask.h"
-#include "..\thirdparty\imgui\imgui.h"
 #include "..\Utils\timer.h"
 
 #include "light.h"
@@ -47,7 +45,6 @@ public:
 	);
 
 
-	void drawObject(Object& obj);
 	void drawScene(std::vector<IRenderPass*>&& renderPasses);
 
 	// Render passes
@@ -60,6 +57,7 @@ public:
 
 	// Define renderTarget como o BackBuffer da janela
 	void drawToScreen();
+	renderTarget* getBackBuffer();
 
 	void fillScreen(float r, float g, float b);
 	void fillScreen(color c);
@@ -80,7 +78,6 @@ private:
 	depthStencil* backDSBuffer;
 
 	// Render passes
-	std::vector<RenderPassMask> renderMasks;
 	std::vector<std::vector<Renderer::RenderObject>> renderBuckets;
 	
 
@@ -92,8 +89,6 @@ private:
 	ConstantVertexBuffer<DirectX::XMMATRIX> cameraConstantBuffer;
 	ConstantPixelBuffer<DirectX::XMVECTOR> cameraPositionBuffer;
 
-	// Render passes
-	std::vector<RenderPassMask> masks;
 
 	// RCS vars
 	Registry* registry;
