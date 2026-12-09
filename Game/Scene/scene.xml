@@ -29,14 +29,6 @@
 					vs="Shaders\colorBlendVS.hlsl" vscso="CompiledShaders\colorBlendVS.cso"
 					ps="Shaders\colorBlendPS.hlsl" pscso="CompiledShaders\colorBlendPS.cso" />
 
-			<Shader name="texturedShader"
-					vs="Shaders\texturedVS.hlsl" vscso="CompiledShaders\texturedVS.cso"
-					ps="Shaders\texturedPS.hlsl" pscso="CompiledShaders\texturedPS.cso" />
-
-			<Shader name="texturedInstancedShader"
-					vs="Shaders\texturedInstancedVS.hlsl" vscso="CompiledShaders\texturedInstancedVS.cso"
-					ps="Shaders\texturedPS.hlsl" pscso="CompiledShaders\texturedPS.cso" />
-
 			<Shader name="waterShader"
 					vs="Shaders\waterVS.hlsl" vscso="CompiledShaders\waterVS.cso"
 					ps="Shaders\waterPS.hlsl" pscso="CompiledShaders\waterPS.cso" />

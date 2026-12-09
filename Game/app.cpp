@@ -62,8 +62,6 @@ App::App()
 	auto* normalShader = assetManager.getAsset<ShaderAsset>("normalShader");
 	auto* ecsShader = assetManager.getAsset<ShaderAsset>("ecsShader");
 	auto* colorBlendShader = assetManager.getAsset<ShaderAsset>("colorBlendShader");
-	auto* texturedShader = assetManager.getAsset<ShaderAsset>("texturedShader");
-	auto* texturedInstancedShader = assetManager.getAsset<ShaderAsset>("texturedInstancedShader");
 	auto* waterShader = assetManager.getAsset<ShaderAsset>("waterShader");
 
 	// Cria os materiais
@@ -238,7 +236,7 @@ App::App()
 		shadowPass.setTarget(&shadowMap);
 
 		// Blit pass
-		blitTarget.setTexture(gBufferPass.getAlbedoTexture());//target.getTexture());
+		blitTarget.setTexture(gBufferPass.getNormalTexture());//target.getTexture());
 		blitTarget.setTarget(pipeline->getBackBuffer());
 		blitTarget.setViewport(
 			0,

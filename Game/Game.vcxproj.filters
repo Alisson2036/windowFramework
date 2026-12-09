@@ -26,11 +26,7 @@
     <FxCompile Include="Shaders\colorBlendPS.hlsl" />
     <FxCompile Include="Shaders\colorBlendVS.hlsl" />
     <FxCompile Include="Shaders\normalPS.hlsl" />
-    <FxCompile Include="Shaders\tex2dPS.hlsl" />
-    <FxCompile Include="Shaders\tex2dVS.hlsl" />
-    <FxCompile Include="Shaders\texturedInstancedVS.hlsl" />
     <FxCompile Include="Shaders\texturedPS.hlsl" />
-    <FxCompile Include="Shaders\texturedVS.hlsl" />
     <FxCompile Include="Shaders\waterPS.hlsl" />
     <FxCompile Include="Shaders\waterVS.hlsl" />
     <FxCompile Include="Shaders\ecsVS.hlsl" />
