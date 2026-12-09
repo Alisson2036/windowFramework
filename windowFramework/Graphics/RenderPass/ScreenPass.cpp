@@ -44,6 +44,8 @@ void ScreenPass::setViewport(UINT x, UINT y, UINT width, UINT height)
 
 void ScreenPass::execute(ID3D11DeviceContext* context)
 {
+    if (!m_target) _throwMsg("Target not bound on screen pass");
+
     // bind target
     if (m_width != 0 && m_height != 0)
         m_target->bindCustomViewport(

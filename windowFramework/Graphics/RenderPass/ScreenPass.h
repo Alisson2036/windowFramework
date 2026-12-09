@@ -8,6 +8,7 @@
 #include "..\Bindables\vertexShader.h"
 #include "..\Bindables\pixelShader.h"
 #include "..\Shader\ShaderCompiler.h"
+#include "..\..\Core\exception.h"
 
 class ScreenPass : public IRenderPass
 {

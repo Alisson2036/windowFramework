@@ -7,6 +7,7 @@ App::App()
 	forwardPass(eng.getDevice()),
 	shadowPass(eng.getDevice()),
 	blitTarget(eng.getDevice()),
+	lightingPass(eng.getDevice(), "Shaders\\lightingPass.hlsl"),
 	gBufferPass(eng.getDevice(), 1200, 900),
 	light(eng.getDevice())
 {
@@ -180,7 +181,8 @@ App::App()
 	cubeLight = factory->createObject(
 		coloredMat,
 		whiteCube,
-		SpatialData(vec3(10, 10, 10), vec3())
+		SpatialData(vec3(10, 10, 10), vec3()),
+		RenderMask{ RenderMask::Layer::Forward | RenderMask::Layer::Shadow }
 	);
 	eng.getRegistry()->getComponent<SpatialData>(cubeLight)->setScale(vec3(.2f,.2f,.2f));
 
@@ -235,8 +237,17 @@ App::App()
 		shadowPass.setLight(&light);
 		shadowPass.setTarget(&shadowMap);
 
+		// LightingPass
+		lightingPass.setAlbedoTexture(gBufferPass.getAlbedoTexture());
+		lightingPass.setNormalTexture(gBufferPass.getNormalTexture());
+		lightingPass.setWorldPosTexture(gBufferPass.getWorldPosTexture());
+		lightingPass.setShadowMapTexture(shadowMap.getTexture());
+		lightingPass.setTarget(&target);
+		lightingPass.setLight(&light);
+		lightingPass.setCamera(&cam);
+
 		// Blit pass
-		blitTarget.setTexture(gBufferPass.getNormalTexture());//target.getTexture());
+		blitTarget.setTexture(target.getTexture());
 		blitTarget.setTarget(pipeline->getBackBuffer());
 		blitTarget.setViewport(
 			0,
@@ -436,6 +447,7 @@ void App::draw()
 		std::vector<IRenderPass*>{
 			&shadowPass,
 			&gBufferPass,
+			&lightingPass,
 			&forwardPass, 
 			&blitTarget
 		},

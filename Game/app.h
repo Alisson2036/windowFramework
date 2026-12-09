@@ -27,6 +27,7 @@
 #include "Graphics\RenderPass\ShadowPass.h"
 #include "Graphics\RenderPass\BlitPass.h"
 #include "Graphics\RenderPass\GBufferPass.h"
+#include "Graphics\RenderPass\LightingPass.h"
 
 #include "ECS\Registry.h"
 #include "Scene\ComponentFactory.h"
@@ -95,6 +96,7 @@ private:
 	ShadowMapPass shadowPass;
 	BlitPass blitTarget;
 	GBufferPass gBufferPass;
+	LightingPass lightingPass;
 
 
 	depthStencil shadowMap;

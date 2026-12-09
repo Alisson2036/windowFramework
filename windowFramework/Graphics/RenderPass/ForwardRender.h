@@ -31,7 +31,7 @@ private:
 	Light* m_light;
 
 	// Camera buffers
-	ConstantVertexBuffer<DirectX::XMMATRIX> cameraConstantBuffer;
+	ConstantPixelBuffer<DirectX::XMMATRIX> cameraConstantBuffer;
 	ConstantPixelBuffer<DirectX::XMVECTOR> cameraPositionBuffer;
 
 	// Targets
