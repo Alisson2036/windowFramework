@@ -12,13 +12,13 @@
 
 class renderTarget : private Bindable
 {
-
 public:
-	void create(ID3D11Device* device, vec2 targetSize);
+	void create(ID3D11Device* device, vec2 targetSize, DXGI_FORMAT format=DXGI_FORMAT_B8G8R8A8_UNORM);
 	void create(ID3D11Device* device, Microsoft::WRL::ComPtr<ID3D11Texture2D> texture);
 
 	Texture* getTexture();
 	vec2 getResolution();
+	D3D11_VIEWPORT getViewport();
 
 	void clear(ID3D11DeviceContext* context);
 	void fill(ID3D11DeviceContext* context, float r, float g, float b);

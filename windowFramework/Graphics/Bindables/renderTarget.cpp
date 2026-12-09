@@ -1,6 +1,6 @@
 #include "renderTarget.h"
 
-void renderTarget::create(ID3D11Device* device, vec2 targetSize)
+void renderTarget::create(ID3D11Device* device, vec2 targetSize, DXGI_FORMAT format)
 {
 
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> pTexture;
@@ -11,7 +11,7 @@ void renderTarget::create(ID3D11Device* device, vec2 targetSize)
 	texDesc.Height = (UINT)targetSize.y;
 	texDesc.MipLevels = 1;
 	texDesc.ArraySize = 1;
-	texDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+	texDesc.Format = format;
 	texDesc.SampleDesc.Count = 1;
 	texDesc.SampleDesc.Quality = 0;
 	texDesc.CPUAccessFlags = 0;
@@ -44,7 +44,7 @@ ID3D11RenderTargetView* renderTarget::getView()
 
 void renderTarget::bind(ID3D11DeviceContext* context)
 {
-	D3D11_VIEWPORT viewport = { 0.0f, 0.0f, (float)targetResolution.x, (float)targetResolution.y, 0.0f, 1.0f };
+	D3D11_VIEWPORT viewport = getViewport();
 	context->RSSetViewports(1, &viewport);
 
 
@@ -112,6 +112,11 @@ Texture* renderTarget::getTexture()
 vec2 renderTarget::getResolution()
 {
 	return targetResolution;
+}
+
+D3D11_VIEWPORT renderTarget::getViewport()
+{
+	return D3D11_VIEWPORT{ 0.0f, 0.0f, (float)targetResolution.x, (float)targetResolution.y, 0.0f, 1.0f };
 }
 
 void renderTarget::clear(ID3D11DeviceContext* context)

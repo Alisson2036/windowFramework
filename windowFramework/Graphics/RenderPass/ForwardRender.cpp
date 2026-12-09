@@ -21,7 +21,7 @@ ForwardRenderPass::ForwardRenderPass(ID3D11Device* device)
 
 RenderMask::Layer ForwardRenderPass::getRenderMaskFilter()
 {
-	return RenderMask::Layer::Opaque;
+	return RenderMask::Layer::Forward;
 }
 
 void ForwardRenderPass::setTargets(renderTarget* rt, depthStencil* ds)

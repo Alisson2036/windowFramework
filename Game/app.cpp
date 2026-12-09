@@ -7,6 +7,7 @@ App::App()
 	forwardPass(eng.getDevice()),
 	shadowPass(eng.getDevice()),
 	blitTarget(eng.getDevice()),
+	gBufferPass(eng.getDevice(), 1200, 900),
 	light(eng.getDevice())
 {
 	pipeline = eng.getPipeline();
@@ -172,7 +173,8 @@ App::App()
 			Entity cube = factory->createObject(
 				coloredMat,
 				coloredCube,
-				SpatialData(vec3(x * 4.f, 30.f, y * 6.f), vec3())
+				SpatialData(vec3(x * 4.f, 30.f, y * 6.f), vec3()),
+				RenderMask{ RenderMask::Layer::Forward }
 			);
 		}
 	}
@@ -194,7 +196,7 @@ App::App()
 			vec3(0.0f, 0.0f, 0.0f),
 			vec3(100, 1, 100)
 		),
-		RenderMask{RenderMask::Layer::Opaque }
+		RenderMask{RenderMask::Layer::Forward }
 	);
 
 	{
@@ -226,14 +228,17 @@ App::App()
 		// Forward pass
 		forwardPass.setCamera(&cam);
 		forwardPass.setLight(&light);
-		forwardPass.setTargets(&target, &targetDS);
+		forwardPass.setTargets(&target, gBufferPass.getDepthStencil());
+
+		// GBuffer pass
+		gBufferPass.setCamera(&cam);
 
 		// ShadowPass
 		shadowPass.setLight(&light);
 		shadowPass.setTarget(&shadowMap);
 
 		// Blit pass
-		blitTarget.setTexture(target.getTexture());
+		blitTarget.setTexture(gBufferPass.getAlbedoTexture());//target.getTexture());
 		blitTarget.setTarget(pipeline->getBackBuffer());
 		blitTarget.setViewport(
 			0,
@@ -431,7 +436,8 @@ void App::draw()
 	eng.getRenderSystem()->fetchRenderables();
 	pipeline->drawScene(
 		std::vector<IRenderPass*>{
-			&shadowPass, 
+			&shadowPass,
+			&gBufferPass,
 			&forwardPass, 
 			&blitTarget
 		},
